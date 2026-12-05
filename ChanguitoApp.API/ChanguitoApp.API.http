@@ -1,0 +1,6 @@
+@ChanguitoApp.API_HostAddress = http://localhost:5012
+
+GET {{ChanguitoApp.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
