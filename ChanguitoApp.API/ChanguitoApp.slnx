@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="../ChanguitoApp.Application/ChanguitoApp.Application.csproj" />
+  <Project Path="../ChanguitoApp.Domain/ChanguitoApp.Domain.csproj" />
+  <Project Path="../ChanguitoApp.Infrastructure/ChanguitoApp.Infrastructure.csproj" />
+  <Project Path="ChanguitoApp.API.csproj" />
+</Solution>
