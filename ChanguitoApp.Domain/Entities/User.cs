@@ -14,5 +14,9 @@ namespace ChanguitoApp.Domain.Entities
         //Fk
         public Role Role { get; set; } = null!;
 
+        //Navigation Property
+        public ICollection<Report> Reports { get; set; } = new List<Report>();
+        public ICollection<CustomCategory> CustomCategories { get;  set; }
+            = new List<CustomCategory>();
     }
 }
