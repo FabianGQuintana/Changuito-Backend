@@ -9,11 +9,12 @@ namespace ChanguitoApp.Domain.Entities
     {
         public required string Image {  get; set; }
         public  string? Description { get; set; }
-        public required string unit_of_measurement { get; set; }
+        public required string UnitOfMeasurement { get; set; }
         public required string Name { get; set; }
         public required string Brand { get; set; }
 
         //Fk
+        public Guid CategoryId { get; set; }
         public Category Category { get; set; } = null!;
         
         //Navigation Property

@@ -10,6 +10,7 @@ namespace ChanguitoApp.Domain.Entities
         public required TimeOnly Closing { get; set; }
 
         //Fk
+        public Guid RetailId { get; set; }
         public Retail Retail { get; set; } = null!;
     }
 }
