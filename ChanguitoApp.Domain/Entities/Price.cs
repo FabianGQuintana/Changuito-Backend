@@ -13,7 +13,9 @@ namespace ChanguitoApp.Domain.Entities
         //public string Status { get; set; }
 
         //Fk
+        public Guid RetailId { get; set; }
         public Retail Retail { get; set; } = null!;
+        public Guid ProductId { get; set; }
         public Product Product { get; set; } = null!;
 
         //Navigation Property

@@ -10,7 +10,10 @@ namespace ChanguitoApp.Domain.Entities
         public int Score { get; set; }
 
         //Fk
+        public Guid UserId { get; set; }
         public User User { get; set; } = null!;
+        
+        public Guid RetailId { get; set; }
         public Retail Retail { get; set; } = null!;
 
     }

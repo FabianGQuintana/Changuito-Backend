@@ -9,6 +9,7 @@ namespace ChanguitoApp.Domain.Entities
         public required string Name { get;  set; }
 
         // Fk
+        public Guid UserId { get; set; }
         public User User { get; set; } = null!;
 
         // Navigation Property

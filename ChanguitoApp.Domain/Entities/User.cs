@@ -12,9 +12,10 @@ namespace ChanguitoApp.Domain.Entities
         public required string PasswordHash { get; set; }
 
         //Fk
-        public Role Role { get; set; } = null!;
+        public Guid RoleId { get; set; }
 
         //Navigation Property
+        public Role Role { get; set; } = null!;
         public ICollection<Report> Reports { get; set; } = new List<Report>();
         public ICollection<CustomCategory> CustomCategories { get;  set; }
             = new List<CustomCategory>();

@@ -12,6 +12,7 @@ namespace ChanguitoApp.Domain.Entities
         public required int RetailNumberStreet { get; set; }
 
         //Fk
+        public Guid RetailId { get; set; }
         public Retail Retail { get; set; } = null!;
     }
 }

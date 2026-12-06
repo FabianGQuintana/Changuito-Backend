@@ -11,6 +11,7 @@ namespace ChanguitoApp.Domain.Entities
         public required decimal ReferencePrice { get;  set; }
 
         //Fk
+        public Guid UserId { get; set; }
         public User User { get; set; } = null!;
 
         // Navigation Property
