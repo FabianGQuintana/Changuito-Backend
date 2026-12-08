@@ -1,10 +1,7 @@
-﻿using ChanguitoApp.Application.Interfaces.Repositories;
+using ChanguitoApp.Application.Interfaces.Repositories;
 using ChanguitoApp.Domain.Entities;
 using ChanguitoApp.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace ChanguitoApp.Infrastructure.Repositories
 {
@@ -12,28 +9,76 @@ namespace ChanguitoApp.Infrastructure.Repositories
     {
         public CustomCategoryRepository(ChanguitoDbContext context) : base(context) { }
 
-        public async Task<IEnumerable<CustomCategory>> GetByUserAsync(Guid userId, CancellationToken ct = default)
-            => await _dbSet.AsNoTracking()
-                .Where(c => c.UserId == userId)
-                .OrderBy(c => c.Name)
-                .ToListAsync(ct);
+        #region Consultas base (privadas)
 
-        public async Task<CustomCategory?> GetByIdAndUserAsync(Guid id, Guid userId, CancellationToken ct = default)
-            => await _dbSet.FirstOrDefaultAsync(c => c.Id == id && c.UserId == userId, ct);
-
-        public async Task<CustomCategory?> GetByIdWithProductsAsync(Guid id, Guid userId, CancellationToken ct = default)
-            => await _dbSet
-                .Include(c => c.Products)
-                    .ThenInclude(pc => pc.Product)
-                .FirstOrDefaultAsync(c => c.Id == id && c.UserId == userId, ct);
-
-        // Incluye borrados: el índice único (UserId, Name) también los cuenta
-        public async Task<bool> NameExistsForUserAsync(Guid userId, string name, Guid? excludeId = null, CancellationToken ct = default)
+        private IQueryable<CustomCategory> GetWithProductsQuery()
         {
-            var normalized = name.Trim().ToLower();
-            return await _dbSet.IgnoreQueryFilters().AnyAsync(c => c.UserId == userId
-                && c.Name.ToLower() == normalized
-                && (excludeId == null || c.Id != excludeId), ct);
+            return _dbSet
+                .Include(cc => cc.Products)
+                    .ThenInclude(pcc => pcc.Product);
         }
+
+        #endregion
+
+        #region Consultas por atributos
+
+        public async Task<IEnumerable<CustomCategory>> GetByUserIdAsync(
+            Guid userId,
+            CancellationToken ct = default)
+        {
+            return await _dbSet
+                .AsNoTracking()
+                .Where(cc => cc.UserId == userId)
+                .OrderBy(cc => cc.Name)
+                .ToListAsync(ct);
+        }
+
+        // IgnoreQueryFilters: el índice único (UserId, Name) en la DB también incluye registros borrados
+        public async Task<bool> ExistsByNameForUserAsync(
+            Guid userId,
+            string name,
+            Guid? excludeId = null,
+            CancellationToken ct = default)
+        {
+            return await _dbSet
+                .IgnoreQueryFilters()
+                .AnyAsync(cc => cc.UserId == userId
+                                && EF.Functions.ILike(cc.Name, name)
+                                && (excludeId == null || cc.Id != excludeId), ct);
+        }
+
+        public async Task<bool> BelongsToUserAsync(
+            Guid id,
+            Guid userId,
+            CancellationToken ct = default)
+        {
+            return await _dbSet
+                .AnyAsync(cc => cc.Id == id && cc.UserId == userId, ct);
+        }
+
+        #endregion
+
+        #region Consultas con relaciones
+
+        public async Task<CustomCategory?> GetByIdWithProductsAsync(
+            Guid id,
+            CancellationToken ct = default)
+        {
+            return await GetWithProductsQuery()
+                .FirstOrDefaultAsync(cc => cc.Id == id, ct);
+        }
+
+        public async Task<IEnumerable<CustomCategory>> GetByUserIdWithProductsAsync(
+            Guid userId,
+            CancellationToken ct = default)
+        {
+            return await GetWithProductsQuery()
+                .AsNoTracking()
+                .Where(cc => cc.UserId == userId)
+                .OrderBy(cc => cc.Name)
+                .ToListAsync(ct);
+        }
+
+        #endregion
     }
 }
