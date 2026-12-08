@@ -11,7 +11,7 @@ namespace ChanguitoApp.Infrastructure.Repositories
         private readonly ChanguitoDbContext _context;
         private IDbContextTransaction? _transaction;
 
-        // Repositorios específicos (lazy)
+        #region Repositorios específicos (lazy)
         private IUserRepository? _users;
         private IRoleRepository? _roles;
         private IShoppingListRepository? _shoppingLists;
@@ -20,21 +20,22 @@ namespace ChanguitoApp.Infrastructure.Repositories
         private IReportRepository? _reports;
         private ICustomCategoryRepository? _customCategories;
         private IProductCustomCategoryRepository? _productCustomCategories;
+        private IScheduleRepository? _schedules;
+        private IRetailRepository? _retails;
+        private IAddressRepository? _addresses;
+        private IProductRepository? _products;
+        private IPriceRepository? _prices;
+        private ICategoryRepository? _categories;
 
-        // Repositorios genéricos (lazy)
-        private IGenericRepository<Schedule>? _schedules;
-        private IGenericRepository<Retail>? _retails;
-        private IGenericRepository<Address>? _addresses;
-        private IGenericRepository<Product>? _products;
-        private IGenericRepository<Price>? _prices;
-        private IGenericRepository<Category>? _categories;
+        #endregion
+
 
         public UnitOfWork(ChanguitoDbContext context)
         {
             _context = context;
         }
 
-        // Específicos
+        #region  Específicos
         public IUserRepository Users => _users ??= new UserRepository(_context);
         public IRoleRepository Roles => _roles ??= new RoleRepository(_context);
         public IShoppingListRepository ShoppingLists => _shoppingLists ??= new ShoppingListRepository(_context);
@@ -43,14 +44,13 @@ namespace ChanguitoApp.Infrastructure.Repositories
         public IReportRepository Reports => _reports ??= new ReportRepository(_context);
         public ICustomCategoryRepository CustomCategories => _customCategories ??= new CustomCategoryRepository(_context);
         public IProductCustomCategoryRepository ProductCustomCategories => _productCustomCategories ??= new ProductCustomCategoryRepository(_context);
-
-        // Genéricos
-        public IGenericRepository<Schedule> Schedules => _schedules ??= new GenericRepository<Schedule>(_context);
-        public IGenericRepository<Retail> Retails => _retails ??= new GenericRepository<Retail>(_context);
-        public IGenericRepository<Address> Addresses => _addresses ??= new GenericRepository<Address>(_context);
-        public IGenericRepository<Product> Products => _products ??= new GenericRepository<Product>(_context);
-        public IGenericRepository<Price> Prices => _prices ??= new GenericRepository<Price>(_context);
-        public IGenericRepository<Category> Categories => _categories ??= new GenericRepository<Category>(_context);
+        public IScheduleRepository Schedules => _schedules ??= new ScheduleRepository(_context);
+        public IRetailRepository Retails => _retails ??= new RetailRepository(_context);
+        public IAddressRepository Addresses => _addresses ??= new AddressRepository(_context);
+        public IProductRepository Products => _products ??= new ProductRepository(_context);
+        public IPriceRepository Prices => _prices ??= new PriceRepository(_context);
+        public ICategoryRepository Categories => _categories ??= new CategoryRepository(_context);
+        #endregion
 
         public async Task<int> SaveAsync(CancellationToken ct = default)
             => await _context.SaveChangesAsync(ct);

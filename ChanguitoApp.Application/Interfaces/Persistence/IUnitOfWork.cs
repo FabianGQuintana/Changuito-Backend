@@ -14,16 +14,15 @@ namespace ChanguitoApp.Application.Interfaces
         IReportRepository Reports { get; }
         ICustomCategoryRepository CustomCategories { get; }
         IProductCustomCategoryRepository ProductCustomCategories { get; }
+        IScheduleRepository Schedules { get; }
+        IRetailRepository Retails { get; }
+        IAddressRepository Addresses { get; }
+        IProductRepository Products { get; }
+        IPriceRepository Prices { get; }
+        ICategoryRepository Categories { get; }
+
         #endregion
 
-        #region Repositorios genéricos (pendientes de repositorio propio)
-        IGenericRepository<Schedule> Schedules { get; }
-        IGenericRepository<Retail> Retails { get; }
-        IGenericRepository<Address> Addresses { get; }
-        IGenericRepository<Product> Products { get; }
-        IGenericRepository<Price> Prices { get; }
-        IGenericRepository<Category> Categories { get; }
-        #endregion
 
         Task<int> SaveAsync(CancellationToken ct = default);
          

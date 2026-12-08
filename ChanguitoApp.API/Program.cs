@@ -32,6 +32,13 @@ builder.Services.AddScoped<IShoppingListItemRepository, ShoppingListItemReposito
 builder.Services.AddScoped<ICustomCategoryRepository, CustomCategoryRepository>();
 builder.Services.AddScoped<IReportRepository, ReportRepository>();
 builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
+builder.Services.AddScoped<IProductRepository, ProductRepository>();
+builder.Services.AddScoped<IRetailRepository, RetailRepository>();
+builder.Services.AddScoped<IScheduleRepository, ScheduleRepository>();
+builder.Services.AddScoped<IAddressRepository, AddressRepository>();
+builder.Services.AddScoped<IPriceRepository, PriceRepository>();
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+
 #endregion
 
 
