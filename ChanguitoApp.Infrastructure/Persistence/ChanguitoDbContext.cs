@@ -1,5 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
-using ChanguitoApp.Domain.Entities;
+﻿using ChanguitoApp.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 using System.Reflection;
 
 
@@ -35,6 +36,29 @@ namespace ChanguitoApp.Infrastructure.Persistence
             base.OnModelCreating(modelBuilder);
             modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
 
+            // Filtro global de soft delete para toda entidad que herede de BaseEntity
+            foreach (var entityType in modelBuilder.Model.GetEntityTypes()
+                         .Where(t => typeof(BaseEntity).IsAssignableFrom(t.ClrType)))
+            {
+                var param = Expression.Parameter(entityType.ClrType, "e");
+                var deletedAt = Expression.Property(param, nameof(BaseEntity.DeletedAt));
+                var isNull = Expression.Equal(deletedAt, Expression.Constant(null, typeof(DateTime?)));
+                var lambda = Expression.Lambda(isNull, param);
+
+                modelBuilder.Entity(entityType.ClrType).HasQueryFilter(lambda);
+            }
+        }
+
+        public override Task<int> SaveChangesAsync(CancellationToken ct = default)
+        {
+            foreach (var entry in ChangeTracker.Entries<BaseEntity>())
+            {
+                if (entry.State == EntityState.Added)
+                    entry.Entity.CreatedAt = DateTime.UtcNow;
+                else if (entry.State == EntityState.Modified)
+                    entry.Entity.LastModifiedAt = DateTime.UtcNow;
+            }
+            return base.SaveChangesAsync(ct);
         }
     }
 }

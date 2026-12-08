@@ -1,4 +1,9 @@
+using ChanguitoApp.Application.Interfaces;
+using ChanguitoApp.Application.Interfaces.Repositories;
+using ChanguitoApp.Domain.Entities;
 using ChanguitoApp.Infrastructure.Persistence;
+using ChanguitoApp.Infrastructure.Repositories;
+
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,8 +20,18 @@ builder.Services.AddDbContext<ChanguitoDbContext>(options =>
 
 
 #region INYECCIÓN DE DEPENDENCIAS - REPOSITORIOS Y UNIT OF WORK
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 
-
+//Repositories
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IRoleRepository, RoleRepository>();
+builder.Services.AddScoped<IProductCustomCategoryRepository, ProductCustomCategoryRepository>();
+builder.Services.AddScoped<IShoppingListRepository, ShoppingListRepository>();
+builder.Services.AddScoped<IShoppingListItemRepository, ShoppingListItemRepository>();
+builder.Services.AddScoped<ICustomCategoryRepository, CustomCategoryRepository>();
+builder.Services.AddScoped<IReportRepository, ReportRepository>();
+builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
 #endregion
 
 
