@@ -1,4 +1,4 @@
-﻿using ChanguitoApp.Domain.Entities;
+using ChanguitoApp.Domain.Entities;
 
 namespace ChanguitoApp.Application.Interfaces.Repositories
 {

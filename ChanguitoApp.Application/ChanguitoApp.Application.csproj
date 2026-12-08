@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -16,7 +16,6 @@
     <Folder Include="DTOs\" />
     <Folder Include="Interfaces\Common\" />
     <Folder Include="Interfaces\Services\" />
-    <Folder Include="Interfaces\Persistence\" />
     <Folder Include="Mappers\" />
     <Folder Include="Validators\" />
     <Folder Include="Services\" />

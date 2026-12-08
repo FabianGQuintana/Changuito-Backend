@@ -1,4 +1,4 @@
-﻿using ChanguitoApp.Application.Interfaces.Repositories;
+using ChanguitoApp.Application.Interfaces.Repositories;
 using ChanguitoApp.Domain.Entities;
 using ChanguitoApp.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -33,6 +33,7 @@ namespace ChanguitoApp.Infrastructure.Repositories
                 .ToListAsync(ct);
         }
 
+        // IgnoreQueryFilters: el índice único (UserId, Name) en la DB también incluye registros borrados
         public async Task<bool> ExistsByNameForUserAsync(
             Guid userId,
             string name,
@@ -40,6 +41,7 @@ namespace ChanguitoApp.Infrastructure.Repositories
             CancellationToken ct = default)
         {
             return await _dbSet
+                .IgnoreQueryFilters()
                 .AnyAsync(cc => cc.UserId == userId
                                 && EF.Functions.ILike(cc.Name, name)
                                 && (excludeId == null || cc.Id != excludeId), ct);
