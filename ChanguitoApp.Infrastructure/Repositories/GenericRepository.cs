@@ -29,6 +29,21 @@ namespace ChanguitoApp.Infrastructure.Repositories
         public virtual async Task<bool> ExistsAsync(Expression<Func<T, bool>> predicate, CancellationToken ct = default)
             => await _dbSet.AnyAsync(predicate, ct);
 
+        public virtual async Task<List<TDto>> SelectAsync<TDto>(
+            Expression<Func<T, TDto>> selector,
+            Expression<Func<T, bool>>? predicate = null,
+            CancellationToken ct = default)
+        {
+            IQueryable<T> query = _dbSet.AsNoTracking();
+
+            if (predicate is not null)
+            {
+                query = query.Where(predicate);
+            }
+
+            return await query.Select(selector).ToListAsync(ct);
+        }
+
         public virtual async Task<IEnumerable<T>> GetAllIncludingDeletedAsync(CancellationToken ct = default)
             => await _dbSet.IgnoreQueryFilters().AsNoTracking().ToListAsync(ct);
 

@@ -11,6 +11,12 @@ namespace ChanguitoApp.Application.Interfaces.Repositories
         Task<IEnumerable<T>> FindAsync(Expression<Func<T, bool>> predicate, CancellationToken ct = default);
         Task<bool> ExistsAsync(Expression<Func<T, bool>> predicate, CancellationToken ct = default);
 
+        // Proyección directa a DTO en la consulta (evita Includes innecesarios en listados)
+        Task<List<TDto>> SelectAsync<TDto>(
+            Expression<Func<T, TDto>> selector,
+            Expression<Func<T, bool>>? predicate = null,
+            CancellationToken ct = default);
+
         // Lectura incluyendo borrados (para admin)
         Task<IEnumerable<T>> GetAllIncludingDeletedAsync(CancellationToken ct = default);
 
