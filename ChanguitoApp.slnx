@@ -1,6 +1,11 @@
 <Solution>
-  <Project Path="ChanguitoApp.API/ChanguitoApp.API.csproj" />
-  <Project Path="ChanguitoApp.Application/ChanguitoApp.Application.csproj" />
-  <Project Path="ChanguitoApp.Domain/ChanguitoApp.Domain.csproj" />
-  <Project Path="ChanguitoApp.Infrastructure/ChanguitoApp.Infrastructure.csproj" />
+  <Folder Name="/src/">
+    <Project Path="ChanguitoApp.API/ChanguitoApp.API.csproj" />
+    <Project Path="ChanguitoApp.Application/ChanguitoApp.Application.csproj" />
+    <Project Path="ChanguitoApp.Domain/ChanguitoApp.Domain.csproj" />
+    <Project Path="ChanguitoApp.Infrastructure/ChanguitoApp.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ChanguitoApp.UnitTests/ChanguitoApp.UnitTests.csproj" />
+  </Folder>
 </Solution>
