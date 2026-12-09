@@ -3,12 +3,13 @@ using ChanguitoApp.Application.Interfaces.Repositories;
 using ChanguitoApp.Domain.Entities;
 using ChanguitoApp.Infrastructure.Persistence;
 using ChanguitoApp.Infrastructure.Repositories;
-
+using ChanguitoApp.Application.Validators.Category;
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-
+builder.Services.AddValidatorsFromAssemblyContaining<CreateCategoryDtoValidator>();
 
 
 #region Conexion con la DB-PostgreSQL
