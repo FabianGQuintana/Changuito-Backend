@@ -1,4 +1,5 @@
 using System.IdentityModel.Tokens.Jwt;
+using System.Reflection;
 using System.Security.Claims;
 using System.Text;
 using ChanguitoApp.API.Middleware;
@@ -65,6 +66,26 @@ builder.Services.AddAuthorization(options =>
 
 #endregion
 
+#region CORS
+
+const string CorsPolicyName = "Frontend";
+var allowedOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>() ?? [];
+
+if (allowedOrigins.Length > 0)
+{
+    builder.Services.AddCors(options =>
+    {
+        options.AddPolicy(CorsPolicyName, policy =>
+            policy.WithOrigins(allowedOrigins)
+                .AllowAnyHeader()
+                .AllowAnyMethod());
+    });
+}
+
+#endregion
+
 #region Controllers y Swagger
 
 builder.Services.AddControllers();
@@ -77,6 +98,13 @@ builder.Services.AddSwaggerGen(options =>
         Version = "v1",
         Description = "API del comparador de precios Changuito."
     });
+
+    var xmlFileName = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFileName);
+    if (File.Exists(xmlPath))
+    {
+        options.IncludeXmlComments(xmlPath);
+    }
 
     options.AddSecurityDefinition(JwtBearerDefaults.AuthenticationScheme, new OpenApiSecurityScheme
     {
@@ -110,6 +138,11 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+if (allowedOrigins.Length > 0)
+{
+    app.UseCors(CorsPolicyName);
+}
 
 app.UseAuthentication();
 app.UseAuthorization();

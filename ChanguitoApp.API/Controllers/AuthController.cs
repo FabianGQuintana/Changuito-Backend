@@ -5,6 +5,10 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ChanguitoApp.API.Controllers
 {
+    /// <summary>
+    /// Registro e inicio de sesión. Devuelve access tokens JWT; no expone contraseñas
+    /// ni hashes.
+    /// </summary>
     [ApiController]
     [Route("api/auth")]
     public class AuthController : ControllerBase
@@ -20,8 +24,8 @@ namespace ChanguitoApp.API.Controllers
         [HttpPost("register")]
         [AllowAnonymous]
         [ProducesResponseType(typeof(AuthResponseDto), StatusCodes.Status201Created)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
         public async Task<ActionResult<AuthResponseDto>> Register(
             [FromBody] RegisterDto dto,
             CancellationToken ct = default)
@@ -34,8 +38,8 @@ namespace ChanguitoApp.API.Controllers
         [HttpPost("login")]
         [AllowAnonymous]
         [ProducesResponseType(typeof(AuthResponseDto), StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         public async Task<ActionResult<AuthResponseDto>> Login(
             [FromBody] LoginDto dto,
             CancellationToken ct = default)
