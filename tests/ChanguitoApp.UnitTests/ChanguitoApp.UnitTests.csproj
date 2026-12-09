@@ -23,6 +23,7 @@
     <ProjectReference Include="..\..\ChanguitoApp.Application\ChanguitoApp.Application.csproj" />
     <ProjectReference Include="..\..\ChanguitoApp.Domain\ChanguitoApp.Domain.csproj" />
     <ProjectReference Include="..\..\ChanguitoApp.Infrastructure\ChanguitoApp.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\ChanguitoApp.API\ChanguitoApp.API.csproj" />
   </ItemGroup>
 
 </Project>
