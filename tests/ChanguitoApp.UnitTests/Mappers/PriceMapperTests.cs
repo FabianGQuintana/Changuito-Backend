@@ -8,6 +8,7 @@ namespace ChanguitoApp.UnitTests.Mappers
     public class PriceMapperTests
     {
         private static readonly DateTime CreatedAt = new(2026, 1, 1, 10, 0, 0, DateTimeKind.Utc);
+        private static readonly DateTime LastModifiedAt = new(2026, 2, 1, 10, 0, 0, DateTimeKind.Utc);
 
         private static Price BuildPrice(bool withNavigations = true) => new()
         {
@@ -28,7 +29,8 @@ namespace ChanguitoApp.UnitTests.Mappers
                     CategoryId = Guid.NewGuid()
                 }
                 : null!,
-            CreatedAt = CreatedAt
+            CreatedAt = CreatedAt,
+            LastModifiedAt = LastModifiedAt
         };
 
         [Fact]
@@ -47,6 +49,7 @@ namespace ChanguitoApp.UnitTests.Mappers
             Assert.Equal(entity.ProductId, dto.ProductId);
             Assert.Equal("Leche entera", dto.ProductName);
             Assert.Equal(CreatedAt, dto.CreatedAt);
+            Assert.Equal(LastModifiedAt, dto.LastModifiedAt);
         }
 
         [Fact]

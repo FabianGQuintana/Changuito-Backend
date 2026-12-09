@@ -8,6 +8,7 @@ namespace ChanguitoApp.UnitTests.Mappers
     public class ProductCustomCategoryMapperTests
     {
         private static readonly DateTime CreatedAt = new(2026, 1, 1, 10, 0, 0, DateTimeKind.Utc);
+        private static readonly DateTime LastModifiedAt = new(2026, 2, 1, 10, 0, 0, DateTimeKind.Utc);
 
         private static ProductCustomCategory BuildEntity(bool withNavigations = true) => new()
         {
@@ -25,7 +26,8 @@ namespace ChanguitoApp.UnitTests.Mappers
                     CategoryId = Guid.NewGuid()
                 }
                 : null!,
-            CreatedAt = CreatedAt
+            CreatedAt = CreatedAt,
+            LastModifiedAt = LastModifiedAt
         };
 
         [Fact]
@@ -42,6 +44,7 @@ namespace ChanguitoApp.UnitTests.Mappers
             Assert.Equal("Aceite de oliva", dto.ProductName);
             Assert.Equal("Cañuelas", dto.ProductBrand);
             Assert.Equal(CreatedAt, dto.CreatedAt);
+            Assert.Equal(LastModifiedAt, dto.LastModifiedAt);
         }
 
         [Fact]
