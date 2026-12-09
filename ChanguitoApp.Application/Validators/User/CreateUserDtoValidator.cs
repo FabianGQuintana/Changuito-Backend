@@ -27,6 +27,10 @@ namespace ChanguitoApp.Application.Validators.User
                 .Matches("[A-Z]").WithMessage("La contraseña debe contener al menos una letra mayúscula.")
                 .Matches("[a-z]").WithMessage("La contraseña debe contener al menos una letra minúscula.")
                 .Matches("[0-9]").WithMessage("La contraseña debe contener al menos un número.");
+
+            RuleFor(x => x.RoleId)
+                .Must(roleId => !roleId.HasValue || roleId.Value != Guid.Empty)
+                .WithMessage("El rol indicado no es válido.");
         }
     }
 }
