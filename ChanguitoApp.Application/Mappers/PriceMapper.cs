@@ -24,7 +24,8 @@ namespace ChanguitoApp.Application.Mappers
                 RetailName = p.Retail == null ? (string?)null : p.Retail.Name,
                 ProductId = p.ProductId,
                 ProductName = p.Product == null ? (string?)null : p.Product.Name,
-                CreatedAt = p.CreatedAt
+                CreatedAt = p.CreatedAt,
+                LastModifiedAt = p.LastModifiedAt
             };
 
         /// <summary>Proyecta una entidad a su DTO de respuesta (nombres solo si las navegaciones están cargadas).</summary>
@@ -42,7 +43,8 @@ namespace ChanguitoApp.Application.Mappers
                 RetailName = entity.Retail?.Name,
                 ProductId = entity.ProductId,
                 ProductName = entity.Product?.Name,
-                CreatedAt = entity.CreatedAt
+                CreatedAt = entity.CreatedAt,
+                LastModifiedAt = entity.LastModifiedAt
             };
         }
 

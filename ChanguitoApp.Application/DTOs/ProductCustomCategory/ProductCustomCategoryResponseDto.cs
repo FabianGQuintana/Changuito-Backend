@@ -9,5 +9,6 @@ namespace ChanguitoApp.Application.DTOs.ProductCustomCategory
         public string? ProductName { get; set; }
         public string? ProductBrand { get; set; }
         public DateTime CreatedAt { get; set; }
+        public DateTime? LastModifiedAt { get; set; }
     }
 }

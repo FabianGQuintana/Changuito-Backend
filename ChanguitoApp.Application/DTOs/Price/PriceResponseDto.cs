@@ -11,5 +11,6 @@
         public Guid ProductId { get; set; }
         public string? ProductName { get; set; }
         public DateTime CreatedAt { get; set; }
+        public DateTime? LastModifiedAt { get; set; }
     }
 }
