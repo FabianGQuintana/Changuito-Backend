@@ -41,7 +41,8 @@ namespace ChanguitoApp.Application.Services
             _currentUser.EnsureOwnerOrAdmin(category.UserId);
 
             link.CustomCategory = category;
-            link.Product = await _unitOfWork.Products.GetByIdAsync(link.ProductId, ct);
+            link.Product = await _unitOfWork.Products.GetByIdAsync(link.ProductId, ct)
+                ?? throw NotFoundException.For("Producto", link.ProductId);
 
             return link.ToDto();
         }
