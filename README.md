@@ -21,9 +21,13 @@ Changuito ayuda a los usuarios a **comparar precios de productos entre distintos
 ## Estructura del proyecto
 
 ```
-ChanguitoApp.Domain          Entidades y enums (sin dependencias)
-ChanguitoApp.Infrastructure  DbContext, configuraciones EF, migraciones
-ChanguitoApp.API             Program.cs, controllers, configuración
+src/
+  ChanguitoApp.Domain          Entidades y enums (sin dependencias)
+  ChanguitoApp.Application     DTOs, validators, mappers, interfaces y servicios
+  ChanguitoApp.Infrastructure  DbContext, configuraciones EF, repositorios, seguridad y migraciones
+  ChanguitoApp.API             Program.cs, controllers, middleware y configuración
+tests/
+  ChanguitoApp.UnitTests       Tests unitarios
 ```
 
 ## Requisitos
@@ -42,11 +46,11 @@ ChanguitoApp.API             Program.cs, controllers, configuración
    ```
 4. Aplicar las migraciones:
    ```bash
-   dotnet ef database update --project ChanguitoApp.Infrastructure --startup-project ChanguitoApp.API
+   dotnet ef database update --project src/ChanguitoApp.Infrastructure --startup-project src/ChanguitoApp.API
    ```
 5. Ejecutar la API:
    ```bash
-   dotnet run --project ChanguitoApp.API
+   dotnet run --project src/ChanguitoApp.API
    ```
 
 > Nunca subas contraseñas al repositorio. La cadena de conexión va solo en User Secrets.
@@ -65,8 +69,8 @@ ChanguitoApp.API             Program.cs, controllers, configuración
 Quien modifique una entidad:
 
 ```bash
-dotnet ef migrations add NombreDeLaMigracion --project ChanguitoApp.Infrastructure --startup-project ChanguitoApp.API
-dotnet ef database update --project ChanguitoApp.Infrastructure --startup-project ChanguitoApp.API
+dotnet ef migrations add NombreDeLaMigracion --project src/ChanguitoApp.Infrastructure --startup-project src/ChanguitoApp.API
+dotnet ef database update --project src/ChanguitoApp.Infrastructure --startup-project src/ChanguitoApp.API
 ```
 
 Reglas del equipo:

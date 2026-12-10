@@ -15,8 +15,6 @@ No forman parte del alcance actual.
 
 ## Arquitectura
 
-- **Mover los proyectos a `src/`**: dejar `Backend/src/ChanguitoApp.API`,
-  `Backend/src/ChanguitoApp.Application`, etc., y actualizar la solución y los `.csproj`.
 - **`UpdateProductCustomCategoryDto`**: evaluar si hace falta para modificar un vínculo existente;
   hoy solo se crea/restaura y se elimina.
 - **Paginación en listados**: se resolverá del lado del frontend; no se considera cambio de backend.
