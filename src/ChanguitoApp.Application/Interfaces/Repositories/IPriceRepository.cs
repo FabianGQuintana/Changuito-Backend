@@ -20,5 +20,8 @@ namespace ChanguitoApp.Application.Interfaces.Repositories
 
         // Detalle de un precio con producto y comercio (con tracking)
         Task<Price?> GetByIdWithDetailsAsync(Guid id, CancellationToken ct = default);
+
+        // Último precio de cada producto en un comercio (sin includes), para comparar en las cargas
+        Task<IEnumerable<Price>> GetLatestByRetailAsync(Guid retailId, CancellationToken ct = default);
     }
 }

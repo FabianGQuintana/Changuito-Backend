@@ -77,6 +77,28 @@ Reglas del equipo:
 - Quien cambia las entidades crea y commitea la migración; los demás hacen pull y `database update`.
 - No editar ni borrar migraciones ya compartidas.
 
+## Carga automática de productos y precios (SEPA)
+
+Fuente: **Precios Claros – base SEPA**, Secretaría de Comercio de la Nación ([datos.produccion.gob.ar](https://datos.produccion.gob.ar/dataset/sepa-precios)), licencia **CC BY 4.0**. El frontend tiene que mostrar esa atribución en el pie.
+
+- Se importan **solo las sucursales de Corrientes** (`sucursales_provincia = AR-W`). Los comercios sin sucursales ahí se saltean sin leer sus productos. Para limitar a una ciudad, completar `Import:Sepa:Localities` (ej. `["Corrientes"]`).
+- Corre sola todos los días a las 04:00 de Argentina (`Import:Schedule:DailyAtUtc = 07:00`) y a pedido con `POST /api/imports/sepa/run` (solo Admin, responde 202).
+- Para probar con un zip ya descargado, poné su ruta en User Secrets: `dotnet user-secrets set "Import:Sepa:LocalZipPath" "C:/ruta/sepa_jueves.zip" --project src/ChanguitoApp.API`. Si está vacío, baja el último zip publicado.
+- Cada sucursal es un `Retail` (`ExternalId = SEPA:comercio-bandera-sucursal`) con su `Address` y `Schedule`.
+- El matching de productos es por EAN. Los que vienen sin EAN y no coinciden por nombre + marca + unidad quedan en `RetailProducts` sin `ProductId` para que un admin los asocie (`GET /api/imports/unmatched`, `PATCH /api/imports/unmatched/{id}`).
+- Solo se agrega un `Price` cuando cambia el valor o la presentación (el historial no crece si el precio es el mismo).
+- Cada corrida deja su resumen en `ImportRuns` (`GET /api/imports/runs`).
+- **Frecuencia:** SEPA publica un zip por día, así que la carga es diaria. Antes de descargar se compara la versión publicada (URL + fecha) con la última corrida exitosa: si no cambió, la corrida queda como `Skipped` sin procesar nada. Para forzarla: `POST /api/imports/sepa/run?force=true`.
+- **Disponibilidad:** si un producto no vino en la última carga de un comercio, se considera que ese comercio ya no lo tiene y no cuenta en la comparación.
+
+## Mapa y comparador
+
+**Acceso en el MVP:** consultar comercios, productos, precios, categorías, direcciones, horarios, el mapa y comparar una lista armada en el momento es **libre, sin sesión**. La sesión solo se pide para guardar y comparar las listas propias del usuario. Escribir el catálogo y las importaciones es solo Admin.
+
+- `GET /api/retails/map?chain=` devuelve los comercios con latitud y longitud para los marcadores del mapa.
+- `GET /api/shoppinglists/{id}/comparison` compara una lista guardada (solo su dueño o un Admin) y `POST /api/comparisons` compara una lista armada en el momento (`{ "items": [{ "productId": "...", "amount": 2 }] }`).
+- Por cada comercio devuelve el total, el % de cobertura, los productos que tiene con su precio y fecha, y los que le faltan. Además indica `bestCompleteRetailId` (el más barato con la lista completa), `cheapestRetailId` (el total más bajo aunque le falten productos), `bestCoverageRetailId` y `warnings` en texto para mostrar, por ejemplo cuando el más barato no tiene toda la lista.
+
 ## Convención de commits
 
 Conventional Commits, por ejemplo `feat(database): configure PostgreSQL connection`.

@@ -33,8 +33,6 @@ namespace ChanguitoApp.Application.Services
 
         public async Task<ProductResponseDto> GetByIdAsync(Guid id, CancellationToken ct = default)
         {
-            _currentUser.EnsureAuthenticated();
-
             var product = await _unitOfWork.Products.GetByIdWithCategoryAsync(id, ct)
                 ?? throw NotFoundException.For("Producto", id);
 
@@ -43,8 +41,6 @@ namespace ChanguitoApp.Application.Services
 
         public async Task<List<ProductResponseDto>> GetAllAsync(CancellationToken ct = default)
         {
-            _currentUser.EnsureAuthenticated();
-
             return await _unitOfWork.Products.SelectAsync(ProductMapper.ToDtoExpression, null, ct);
         }
 

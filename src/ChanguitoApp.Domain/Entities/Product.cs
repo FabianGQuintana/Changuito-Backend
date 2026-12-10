@@ -13,6 +13,10 @@ namespace ChanguitoApp.Domain.Entities
         public required string Name { get; set; }
         public required string Brand { get; set; }
 
+        // Código de barras (EAN-13 / EAN-8). Null para productos cargados a mano sin código.
+        // Es la llave del matching entre comercios en las cargas automáticas.
+        public string? Ean { get; set; }
+
         //Fk
         public Guid CategoryId { get; set; }
         public Category Category { get; set; } = null!;

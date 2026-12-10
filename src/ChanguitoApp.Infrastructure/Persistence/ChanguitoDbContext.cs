@@ -27,6 +27,8 @@ namespace ChanguitoApp.Infrastructure.Persistence
         public DbSet<CustomCategory> CustomCategories { get; set; }
         public DbSet<Category> Categories { get; set; }
         public DbSet<Address> Addresses { get; set; }
+        public DbSet<RetailProduct> RetailProducts { get; set; }
+        public DbSet<ImportRun> ImportRuns { get; set; }
 
         #endregion
 

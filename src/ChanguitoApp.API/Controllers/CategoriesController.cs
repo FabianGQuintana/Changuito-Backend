@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace ChanguitoApp.API.Controllers
 {
     /// <summary>
-    /// Gestión de categorías oficiales del sistema. La lectura requiere autenticación;
+    /// Gestión de categorías oficiales del sistema. La lectura es libre (sin sesión);
     /// las escrituras son exclusivas del rol Admin.
     /// </summary>
     [ApiController]
@@ -25,10 +25,9 @@ namespace ChanguitoApp.API.Controllers
         /// <summary>Lista todas las categorías activas.</summary>
         /// <param name="ct">Token de cancelación.</param>
         /// <response code="200">Categorías encontradas.</response>
-        /// <response code="401">El usuario no está autenticado.</response>
         [HttpGet]
+        [AllowAnonymous]
         [ProducesResponseType(typeof(List<CategoryResponseDto>), StatusCodes.Status200OK)]
-        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         public async Task<ActionResult<List<CategoryResponseDto>>> GetAll(CancellationToken ct = default)
             => Ok(await _service.GetAllAsync(ct));
 
@@ -36,11 +35,10 @@ namespace ChanguitoApp.API.Controllers
         /// <param name="id">Identificador de la categoría.</param>
         /// <param name="ct">Token de cancelación.</param>
         /// <response code="200">Categoría encontrada.</response>
-        /// <response code="401">El usuario no está autenticado.</response>
         /// <response code="404">La categoría no existe.</response>
         [HttpGet("{id:guid}")]
+        [AllowAnonymous]
         [ProducesResponseType(typeof(CategoryResponseDto), StatusCodes.Status200OK)]
-        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<CategoryResponseDto>> GetById(Guid id, CancellationToken ct = default)
             => Ok(await _service.GetByIdAsync(id, ct));

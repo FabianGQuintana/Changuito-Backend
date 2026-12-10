@@ -34,8 +34,6 @@ namespace ChanguitoApp.Application.Services
 
         public async Task<PriceResponseDto> GetByIdAsync(Guid id, CancellationToken ct = default)
         {
-            _currentUser.EnsureAuthenticated();
-
             var price = await _unitOfWork.Prices.GetByIdWithDetailsAsync(id, ct)
                 ?? throw NotFoundException.For("Precio", id);
 
@@ -44,8 +42,6 @@ namespace ChanguitoApp.Application.Services
 
         public async Task<List<PriceResponseDto>> GetAllAsync(CancellationToken ct = default)
         {
-            _currentUser.EnsureAuthenticated();
-
             return await _unitOfWork.Prices.SelectAsync(PriceMapper.ToDtoExpression, null, ct);
         }
 

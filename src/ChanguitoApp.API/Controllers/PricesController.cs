@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace ChanguitoApp.API.Controllers
 {
     /// <summary>
-    /// Historial de precios por producto y comercio. La lectura requiere autenticación;
+    /// Historial de precios por producto y comercio. La lectura es libre (sin sesión);
     /// las escrituras son exclusivas del rol Admin.
     /// </summary>
     [ApiController]
@@ -25,10 +25,9 @@ namespace ChanguitoApp.API.Controllers
         /// <summary>Lista todos los precios activos.</summary>
         /// <param name="ct">Token de cancelación.</param>
         /// <response code="200">Precios encontrados.</response>
-        /// <response code="401">El usuario no está autenticado.</response>
         [HttpGet]
+        [AllowAnonymous]
         [ProducesResponseType(typeof(List<PriceResponseDto>), StatusCodes.Status200OK)]
-        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         public async Task<ActionResult<List<PriceResponseDto>>> GetAll(CancellationToken ct = default)
             => Ok(await _service.GetAllAsync(ct));
 
@@ -36,11 +35,10 @@ namespace ChanguitoApp.API.Controllers
         /// <param name="id">Identificador del precio.</param>
         /// <param name="ct">Token de cancelación.</param>
         /// <response code="200">Precio encontrado.</response>
-        /// <response code="401">El usuario no está autenticado.</response>
         /// <response code="404">El precio no existe.</response>
         [HttpGet("{id:guid}")]
+        [AllowAnonymous]
         [ProducesResponseType(typeof(PriceResponseDto), StatusCodes.Status200OK)]
-        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<PriceResponseDto>> GetById(Guid id, CancellationToken ct = default)
             => Ok(await _service.GetByIdAsync(id, ct));

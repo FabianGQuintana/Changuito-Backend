@@ -24,6 +24,12 @@ namespace ChanguitoApp.Infrastructure.Persistence.Configurations
 
             builder.Property(p => p.Brand).IsRequired().HasMaxLength(100);
 
+            // EAN único solo entre los productos que tienen código y están activos
+            builder.Property(p => p.Ean).HasMaxLength(14);
+            builder.HasIndex(p => p.Ean)
+                .IsUnique()
+                .HasFilter("\"Ean\" IS NOT NULL AND \"DeletedAt\" IS NULL");
+
             //Relacion con Category 1:N
             builder.HasOne(p => p.Category)
                .WithMany(c => c.Products)
