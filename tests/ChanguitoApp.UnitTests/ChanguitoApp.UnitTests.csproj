@@ -20,10 +20,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\ChanguitoApp.Application\ChanguitoApp.Application.csproj" />
-    <ProjectReference Include="..\..\ChanguitoApp.Domain\ChanguitoApp.Domain.csproj" />
-    <ProjectReference Include="..\..\ChanguitoApp.Infrastructure\ChanguitoApp.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\ChanguitoApp.API\ChanguitoApp.API.csproj" />
+    <ProjectReference Include="..\..\src\ChanguitoApp.Application\ChanguitoApp.Application.csproj" />
+    <ProjectReference Include="..\..\src\ChanguitoApp.Domain\ChanguitoApp.Domain.csproj" />
+    <ProjectReference Include="..\..\src\ChanguitoApp.Infrastructure\ChanguitoApp.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\ChanguitoApp.API\ChanguitoApp.API.csproj" />
   </ItemGroup>
 
 </Project>
