@@ -88,6 +88,14 @@ Fuente: **Precios Claros – base SEPA**, Secretaría de Comercio de la Nación 
 - El matching de productos es por EAN. Los que vienen sin EAN y no coinciden por nombre + marca + unidad quedan en `RetailProducts` sin `ProductId` para que un admin los asocie (`GET /api/imports/unmatched`, `PATCH /api/imports/unmatched/{id}`).
 - Solo se agrega un `Price` cuando cambia el valor o la presentación (el historial no crece si el precio es el mismo).
 - Cada corrida deja su resumen en `ImportRuns` (`GET /api/imports/runs`).
+- **Frecuencia:** SEPA publica un zip por día, así que la carga es diaria. Antes de descargar se compara la versión publicada (URL + fecha) con la última corrida exitosa: si no cambió, la corrida queda como `Skipped` sin procesar nada. Para forzarla: `POST /api/imports/sepa/run?force=true`.
+- **Disponibilidad:** si un producto no vino en la última carga de un comercio, se considera que ese comercio ya no lo tiene y no cuenta en la comparación.
+
+## Mapa y comparador
+
+- `GET /api/retails/map?chain=` devuelve los comercios con latitud y longitud para los marcadores del mapa.
+- `GET /api/shoppinglists/{id}/comparison` compara una lista guardada (solo su dueño o un Admin) y `POST /api/comparisons` compara una lista armada en el momento (`{ "items": [{ "productId": "...", "amount": 2 }] }`).
+- Por cada comercio devuelve el total, el % de cobertura, los productos que tiene con su precio y fecha, y los que le faltan. Además indica `bestCompleteRetailId` (el más barato con la lista completa), `cheapestRetailId` (el total más bajo aunque le falten productos), `bestCoverageRetailId` y `warnings` en texto para mostrar, por ejemplo cuando el más barato no tiene toda la lista.
 
 ## Convención de commits
 

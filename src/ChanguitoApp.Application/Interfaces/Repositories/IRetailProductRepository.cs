@@ -12,5 +12,11 @@ namespace ChanguitoApp.Application.Interfaces.Repositories
 
         // Productos externos sin asociar a un Product, para que el admin los resuelva (solo lectura)
         Task<IEnumerable<RetailProduct>> GetUnmatchedAsync(Guid? retailId, int take, CancellationToken ct = default);
+
+        // Pares (comercio, producto) que el comercio dejó de informar: no aparecieron en la última
+        // carga que incluyó a ese comercio. Sirve para no ofrecer productos sin stock en la comparación.
+        Task<HashSet<(Guid RetailId, Guid ProductId)>> GetDiscontinuedPairsAsync(
+            IEnumerable<Guid> productIds,
+            CancellationToken ct = default);
     }
 }

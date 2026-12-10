@@ -32,7 +32,7 @@ namespace ChanguitoApp.API.Workers
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
             var dailyAt = ParseDailyAt(_options.Schedule.DailyAtUtc);
-            Task<string>? pendingRequest = null;
+            Task<ImportRequest>? pendingRequest = null;
 
             while (!stoppingToken.IsCancellationRequested)
             {
@@ -48,15 +48,15 @@ namespace ChanguitoApp.API.Workers
 
                     if (finished == pendingRequest)
                     {
-                        var source = await pendingRequest;
+                        var request = await pendingRequest;
                         pendingRequest = null;
-                        await RunAsync(source, stoppingToken);
+                        await RunAsync(request.Source, request.Force, stoppingToken);
                     }
                     else
                     {
                         await waitForSchedule; // propaga la cancelación si la hubo
                         foreach (var source in _options.Schedule.Sources)
-                            await RunAsync(source, stoppingToken);
+                            await RunAsync(source, force: false, stoppingToken);
                     }
                 }
                 catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
@@ -66,7 +66,7 @@ namespace ChanguitoApp.API.Workers
             }
         }
 
-        private async Task RunAsync(string source, CancellationToken ct)
+        private async Task RunAsync(string source, bool force, CancellationToken ct)
         {
             try
             {
@@ -74,7 +74,7 @@ namespace ChanguitoApp.API.Workers
                 using var scope = _scopeFactory.CreateScope();
                 var import = scope.ServiceProvider.GetRequiredService<IImportService>();
                 _logger.LogInformation("Arranca la importación {Source}", source);
-                await import.RunAsync(source, ct);
+                await import.RunAsync(source, force, ct);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {

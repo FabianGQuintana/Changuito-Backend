@@ -13,6 +13,10 @@ namespace ChanguitoApp.Domain.Entities
         public DateTime? FinishedAt { get; set; }
         public ImportRunStatus RunStatus { get; set; }
 
+        // Versión del archivo leído (URL + fecha de publicación, o tamaño + fecha del zip local).
+        // Si no cambió desde la última corrida exitosa, la carga se saltea.
+        public string? SourceVersion { get; set; }
+
         public int RetailsRead { get; set; }
         public int RetailsCreated { get; set; }
         public int RowsRead { get; set; }

@@ -23,6 +23,8 @@ namespace ChanguitoApp.Infrastructure.Persistence.Configurations
 
             builder.Property(r => r.ErrorMessage).HasMaxLength(2000);
 
+            builder.Property(r => r.SourceVersion).HasMaxLength(500);
+
             builder.HasIndex(r => r.StartedAt);
         }
     }

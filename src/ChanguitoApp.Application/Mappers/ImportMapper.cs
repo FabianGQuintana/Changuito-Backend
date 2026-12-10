@@ -19,6 +19,7 @@ namespace ChanguitoApp.Application.Mappers
                 StartedAt = entity.StartedAt,
                 FinishedAt = entity.FinishedAt,
                 RunStatus = entity.RunStatus.ToString(),
+                SourceVersion = entity.SourceVersion,
                 RetailsRead = entity.RetailsRead,
                 RetailsCreated = entity.RetailsCreated,
                 RowsRead = entity.RowsRead,

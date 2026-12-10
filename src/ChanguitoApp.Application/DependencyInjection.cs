@@ -36,6 +36,7 @@ namespace ChanguitoApp.Application
 
             // Cargas automáticas de productos y precios
             services.AddScoped<IImportService, ImportService>();
+            services.AddScoped<IComparisonService, ComparisonService>();
             services.AddSingleton<IImportQueue, ImportQueue>();
 
             return services;

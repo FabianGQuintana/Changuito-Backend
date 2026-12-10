@@ -5,10 +5,11 @@ namespace ChanguitoApp.Application.Interfaces.Import
     public interface IImportService
     {
         /// <summary>Corre una carga completa de la fuente indicada. La usa el worker (sin usuario logueado).</summary>
-        Task<ImportRunResponseDto> RunAsync(string sourceName, CancellationToken ct = default);
+        /// <param name="force">Correrla aunque la fuente no haya cambiado desde la última corrida exitosa.</param>
+        Task<ImportRunResponseDto> RunAsync(string sourceName, bool force = false, CancellationToken ct = default);
 
         /// <summary>Pide una carga en segundo plano. Solo Admin.</summary>
-        ImportEnqueuedDto Enqueue(string sourceName);
+        ImportEnqueuedDto Enqueue(string sourceName, bool force = false);
 
         /// <summary>Últimas corridas. Solo Admin.</summary>
         Task<List<ImportRunResponseDto>> GetRunsAsync(int take, CancellationToken ct = default);

@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace ChanguitoApp.Infrastructure.Migrations
 {
     [DbContext(typeof(ChanguitoDbContext))]
-    [Migration("20261210200949_ChanguitoV2-Scraping")]
+    [Migration("20261210201844_ChanguitoV2-Scraping")]
     partial class ChanguitoV2Scraping
     {
         /// <inheritdoc />
@@ -207,6 +207,10 @@ namespace ChanguitoApp.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<string>("SourceVersion")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
 
                     b.Property<DateTime>("StartedAt")
                         .HasColumnType("timestamp with time zone");

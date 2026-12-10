@@ -41,6 +41,7 @@ namespace ChanguitoApp.Infrastructure.Migrations
                     StartedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     FinishedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     RunStatus = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false),
+                    SourceVersion = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
                     RetailsRead = table.Column<int>(type: "integer", nullable: false),
                     RetailsCreated = table.Column<int>(type: "integer", nullable: false),
                     RowsRead = table.Column<int>(type: "integer", nullable: false),

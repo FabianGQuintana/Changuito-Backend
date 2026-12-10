@@ -54,15 +54,39 @@ namespace ChanguitoApp.Application.Services
 
         #region Carga
 
-        public async Task<ImportRunResponseDto> RunAsync(string sourceName, CancellationToken ct = default)
+        public async Task<ImportRunResponseDto> RunAsync(string sourceName, bool force = false, CancellationToken ct = default)
         {
             var source = FindSource(sourceName);
+            var version = await source.GetVersionAsync(ct);
+
+            // SEPA publica una vez por día: si el archivo es el mismo que ya cargamos, no se procesa de nuevo
+            if (!force && version is not null)
+            {
+                var last = await _unitOfWork.ImportRuns.GetLastSucceededAsync(source.Name, ct);
+                if (last?.SourceVersion == version)
+                {
+                    var skipped = new ImportRun
+                    {
+                        Source = source.Name,
+                        StartedAt = DateTime.UtcNow,
+                        FinishedAt = DateTime.UtcNow,
+                        RunStatus = ImportRunStatus.Skipped,
+                        SourceVersion = version,
+                        ErrorMessage = "La fuente no cambió desde la última carga exitosa."
+                    };
+                    await _unitOfWork.ImportRuns.AddAsync(skipped, ct);
+                    await _unitOfWork.SaveAsync(ct);
+                    _logger.LogInformation("Importación {Source} salteada: la versión {Version} ya estaba cargada", source.Name, version);
+                    return skipped.ToDto();
+                }
+            }
 
             var run = new ImportRun
             {
                 Source = source.Name,
                 StartedAt = DateTime.UtcNow,
-                RunStatus = ImportRunStatus.Running
+                RunStatus = ImportRunStatus.Running,
+                SourceVersion = version
             };
             await _unitOfWork.ImportRuns.AddAsync(run, ct);
             await _unitOfWork.SaveAsync(ct);
@@ -374,12 +398,12 @@ namespace ChanguitoApp.Application.Services
 
         #region Administración (RF-42)
 
-        public ImportEnqueuedDto Enqueue(string sourceName)
+        public ImportEnqueuedDto Enqueue(string sourceName, bool force = false)
         {
             _currentUser.EnsureAdmin();
             var source = FindSource(sourceName);
 
-            if (!_queue.TryEnqueue(source.Name))
+            if (!_queue.TryEnqueue(new ImportRequest(source.Name, force)))
                 throw new ConflictException($"Ya hay una carga de {source.Name} pendiente.");
 
             return new ImportEnqueuedDto

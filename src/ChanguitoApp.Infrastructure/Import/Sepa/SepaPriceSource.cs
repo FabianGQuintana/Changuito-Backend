@@ -49,6 +49,22 @@ namespace ChanguitoApp.Infrastructure.Import.Sepa
 
         public string Name => SourceName;
 
+        public async Task<string?> GetVersionAsync(CancellationToken ct)
+        {
+            if (!_options.Enabled) return null;
+
+            if (!string.IsNullOrWhiteSpace(_options.LocalZipPath))
+            {
+                var file = new FileInfo(_options.LocalZipPath);
+                return file.Exists
+                    ? $"file:{file.Name}:{file.Length}:{file.LastWriteTimeUtc:O}"
+                    : null;
+            }
+
+            var resource = await ResolveLatestResourceAsync(ct);
+            return $"{resource.Url}|{(resource.LastModified ?? resource.Created)?.ToString("O")}";
+        }
+
         public async IAsyncEnumerable<SourceBranchDto> ReadAsync([EnumeratorCancellation] CancellationToken ct)
         {
             if (!_options.Enabled)
@@ -294,16 +310,22 @@ namespace ChanguitoApp.Infrastructure.Import.Sepa
 
         #region Descarga
 
-        private async Task<string> DownloadLatestAsync(CancellationToken ct)
+        private async Task<CkanResource> ResolveLatestResourceAsync(CancellationToken ct)
         {
             var package = await _http.GetFromJsonAsync<CkanResponse>(_options.DatasetApiUrl, ct)
                 ?? throw new InvalidOperationException("La API del dataset SEPA no devolvió datos.");
 
-            var resource = package.Result?.Resources?
+            // El zip publicado más recientemente (hay uno por día de la semana que se pisa cada semana)
+            return package.Result?.Resources?
                 .Where(r => r.Url is not null && r.Url.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
                 .OrderByDescending(r => r.LastModified ?? r.Created ?? DateTime.MinValue)
                 .FirstOrDefault()
                 ?? throw new InvalidOperationException("No se encontró ningún zip en el dataset SEPA.");
+        }
+
+        private async Task<string> DownloadLatestAsync(CancellationToken ct)
+        {
+            var resource = await ResolveLatestResourceAsync(ct);
 
             _logger.LogInformation("Descargando SEPA desde {Url}", resource.Url);
 

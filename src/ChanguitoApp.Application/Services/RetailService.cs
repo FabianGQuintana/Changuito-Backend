@@ -49,6 +49,42 @@ namespace ChanguitoApp.Application.Services
             return retails.ToDtoList();
         }
 
+        public async Task<List<RetailMapDto>> GetMapAsync(string? chain, CancellationToken ct = default)
+        {
+            _currentUser.EnsureAuthenticated();
+
+            var addresses = await _unitOfWork.Addresses.GetAllWithRetailAsync(ct);
+            var result = new List<RetailMapDto>();
+
+            foreach (var address in addresses)
+            {
+                if (address.Retail is null || address.Retail.IsDeleted) continue;
+                if (!string.IsNullOrWhiteSpace(chain)
+                    && !string.Equals(address.Retail.Chain, chain, StringComparison.OrdinalIgnoreCase)) continue;
+
+                // Sin coordenadas válidas no se puede dibujar el marcador
+                if (!double.TryParse(address.Latitude, System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture, out var lat)
+                    || !double.TryParse(address.Longitude, System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture, out var lon))
+                    continue;
+
+                result.Add(new RetailMapDto
+                {
+                    RetailId = address.RetailId,
+                    Name = address.Retail.Name,
+                    Chain = address.Retail.Chain,
+                    Zone = address.Retail.Zone,
+                    URL = address.Retail.URL,
+                    Latitude = lat,
+                    Longitude = lon,
+                    Address = $"{address.StreetName} {address.RetailNumberStreet}".Trim()
+                });
+            }
+
+            return result.OrderBy(r => r.Name).ToList();
+        }
+
         public async Task<RetailResponseDto> CreateAsync(CreateRetailDto dto, CancellationToken ct = default)
         {
             _currentUser.EnsureAdmin();

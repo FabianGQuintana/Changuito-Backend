@@ -78,7 +78,11 @@ namespace ChanguitoApp.UnitTests.Import
                 .ReturnsAsync(() => _run);
         }
 
-        private ImportService CreateSut(params SourceRowDto[] rows)
+        private FakeSource? _source;
+
+        private ImportService CreateSut(params SourceRowDto[] rows) => CreateSutWithVersion(null, rows);
+
+        private ImportService CreateSutWithVersion(string? version, params SourceRowDto[] rows)
         {
             var branch = new SourceBranchDto(
                 new SourceRetailDto(_retail.ExternalId!, "Carrefour", "Centro", null, "Av. 3 de Abril", "1200",
@@ -87,7 +91,7 @@ namespace ChanguitoApp.UnitTests.Import
 
             return new ImportService(
                 _unitOfWork.Object,
-                new IPriceSource[] { new FakeSource(branch) },
+                new IPriceSource[] { _source = new FakeSource(branch, version) },
                 new ImportQueue(),
                 Mock.Of<ICurrentUserService>(),
                 Options.Create(new ImportOptions()),
@@ -170,15 +174,49 @@ namespace ChanguitoApp.UnitTests.Import
             Assert.NotNull(result.ErrorMessage);
         }
 
+        [Fact]
+        public async Task Run_MismaVersionQueLaUltimaExitosa_SalteaSinLeer()
+        {
+            _runs.Setup(r => r.GetLastSucceededAsync("SEPA", It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ImportRun { Source = "SEPA", SourceVersion = "v1", RunStatus = ImportRunStatus.Succeeded });
+
+            var sut = CreateSutWithVersion("v1", Yerba(100m));
+            var result = await sut.RunAsync("SEPA");
+
+            Assert.Equal(nameof(ImportRunStatus.Skipped), result.RunStatus);
+            Assert.False(_source!.WasRead);
+            Assert.Empty(_addedPrices);
+        }
+
+        [Fact]
+        public async Task Run_MismaVersionConForce_CargaIgual()
+        {
+            LatestPriceIs(1m, "1");
+            _runs.Setup(r => r.GetLastSucceededAsync("SEPA", It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ImportRun { Source = "SEPA", SourceVersion = "v1", RunStatus = ImportRunStatus.Succeeded });
+
+            var sut = CreateSutWithVersion("v1", Yerba(100m));
+            var result = await sut.RunAsync("SEPA", force: true);
+
+            Assert.True(_source!.WasRead);
+            Assert.Equal(1, result.PricesCreated);
+            Assert.Equal("v1", result.SourceVersion);
+        }
+
         private sealed class FakeSource : IPriceSource
         {
             private readonly SourceBranchDto _branch;
-            public FakeSource(SourceBranchDto branch) => _branch = branch;
+            private readonly string? _version;
+            public FakeSource(SourceBranchDto branch, string? version) { _branch = branch; _version = version; }
             public string Name => "SEPA";
+            public bool WasRead { get; private set; }
+
+            public Task<string?> GetVersionAsync(CancellationToken ct) => Task.FromResult(_version);
 
             public async IAsyncEnumerable<SourceBranchDto> ReadAsync([EnumeratorCancellation] CancellationToken ct)
             {
                 await Task.Yield();
+                WasRead = true;
                 yield return _branch;
             }
         }

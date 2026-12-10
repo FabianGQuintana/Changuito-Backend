@@ -23,6 +23,7 @@ namespace ChanguitoApp.API.Controllers
 
         /// <summary>Pide una carga ahora (corre en segundo plano). Por ahora la única fuente es "sepa".</summary>
         /// <param name="source">Fuente a cargar, ej. "sepa".</param>
+        /// <param name="force">Si es true, carga aunque el archivo de la fuente no haya cambiado.</param>
         /// <response code="202">Carga encolada.</response>
         /// <response code="401">El usuario no está autenticado.</response>
         /// <response code="403">El usuario no tiene el rol Admin.</response>
@@ -34,8 +35,8 @@ namespace ChanguitoApp.API.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
-        public ActionResult<ImportEnqueuedDto> Run(string source)
-            => Accepted(_service.Enqueue(source));
+        public ActionResult<ImportEnqueuedDto> Run(string source, [FromQuery] bool force = false)
+            => Accepted(_service.Enqueue(source, force));
 
         /// <summary>Últimas corridas con sus contadores y errores.</summary>
         /// <param name="take">Cantidad de corridas (1 a 100).</param>

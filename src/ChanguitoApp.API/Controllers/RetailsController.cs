@@ -32,6 +32,19 @@ namespace ChanguitoApp.API.Controllers
         public async Task<ActionResult<List<RetailResponseDto>>> GetAll(CancellationToken ct = default)
             => Ok(await _service.GetAllAsync(ct));
 
+        /// <summary>Comercios con coordenadas para dibujar en el mapa (un elemento por dirección).</summary>
+        /// <param name="chain">Filtra por cadena, ej. "Carrefour" (opcional).</param>
+        /// <param name="ct">Token de cancelación.</param>
+        /// <response code="200">Marcadores del mapa.</response>
+        /// <response code="401">El usuario no está autenticado.</response>
+        [HttpGet("map")]
+        [ProducesResponseType(typeof(List<RetailMapDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        public async Task<ActionResult<List<RetailMapDto>>> GetMap(
+            [FromQuery] string? chain,
+            CancellationToken ct = default)
+            => Ok(await _service.GetMapAsync(chain, ct));
+
         /// <summary>Obtiene un comercio por su identificador.</summary>
         /// <param name="id">Identificador del comercio.</param>
         /// <param name="ct">Token de cancelación.</param>
