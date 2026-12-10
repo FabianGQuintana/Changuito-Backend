@@ -33,8 +33,6 @@ namespace ChanguitoApp.Application.Services
 
         public async Task<CategoryResponseDto> GetByIdAsync(Guid id, CancellationToken ct = default)
         {
-            _currentUser.EnsureAuthenticated();
-
             var category = await _unitOfWork.Categories.GetByIdAsync(id, ct)
                 ?? throw NotFoundException.For("Categoría", id);
 
@@ -43,8 +41,6 @@ namespace ChanguitoApp.Application.Services
 
         public async Task<List<CategoryResponseDto>> GetAllAsync(CancellationToken ct = default)
         {
-            _currentUser.EnsureAuthenticated();
-
             var categories = await _unitOfWork.Categories.GetAllAsync(ct);
             return categories.ToDtoList();
         }

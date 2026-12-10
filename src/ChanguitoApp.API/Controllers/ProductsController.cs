@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace ChanguitoApp.API.Controllers
 {
     /// <summary>
-    /// Gestión de productos. La lectura requiere autenticación;
+    /// Gestión de productos. La lectura es libre (sin sesión);
     /// las escrituras son exclusivas del rol Admin.
     /// </summary>
     [ApiController]
@@ -25,10 +25,9 @@ namespace ChanguitoApp.API.Controllers
         /// <summary>Lista todos los productos activos.</summary>
         /// <param name="ct">Token de cancelación.</param>
         /// <response code="200">Productos encontrados.</response>
-        /// <response code="401">El usuario no está autenticado.</response>
         [HttpGet]
+        [AllowAnonymous]
         [ProducesResponseType(typeof(List<ProductResponseDto>), StatusCodes.Status200OK)]
-        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         public async Task<ActionResult<List<ProductResponseDto>>> GetAll(CancellationToken ct = default)
             => Ok(await _service.GetAllAsync(ct));
 
@@ -36,11 +35,10 @@ namespace ChanguitoApp.API.Controllers
         /// <param name="id">Identificador del producto.</param>
         /// <param name="ct">Token de cancelación.</param>
         /// <response code="200">Producto encontrado.</response>
-        /// <response code="401">El usuario no está autenticado.</response>
         /// <response code="404">El producto no existe.</response>
         [HttpGet("{id:guid}")]
+        [AllowAnonymous]
         [ProducesResponseType(typeof(ProductResponseDto), StatusCodes.Status200OK)]
-        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<ProductResponseDto>> GetById(Guid id, CancellationToken ct = default)
             => Ok(await _service.GetByIdAsync(id, ct));

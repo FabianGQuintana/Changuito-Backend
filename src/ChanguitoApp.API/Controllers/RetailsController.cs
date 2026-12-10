@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace ChanguitoApp.API.Controllers
 {
     /// <summary>
-    /// Gestión de comercios (retails). La lectura requiere autenticación;
+    /// Gestión de comercios (retails). La lectura es libre (sin sesión);
     /// las escrituras son exclusivas del rol Admin.
     /// </summary>
     [ApiController]
@@ -25,10 +25,9 @@ namespace ChanguitoApp.API.Controllers
         /// <summary>Lista todos los comercios activos.</summary>
         /// <param name="ct">Token de cancelación.</param>
         /// <response code="200">Comercios encontrados.</response>
-        /// <response code="401">El usuario no está autenticado.</response>
         [HttpGet]
+        [AllowAnonymous]
         [ProducesResponseType(typeof(List<RetailResponseDto>), StatusCodes.Status200OK)]
-        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         public async Task<ActionResult<List<RetailResponseDto>>> GetAll(CancellationToken ct = default)
             => Ok(await _service.GetAllAsync(ct));
 
@@ -36,10 +35,9 @@ namespace ChanguitoApp.API.Controllers
         /// <param name="chain">Filtra por cadena, ej. "Carrefour" (opcional).</param>
         /// <param name="ct">Token de cancelación.</param>
         /// <response code="200">Marcadores del mapa.</response>
-        /// <response code="401">El usuario no está autenticado.</response>
         [HttpGet("map")]
+        [AllowAnonymous]
         [ProducesResponseType(typeof(List<RetailMapDto>), StatusCodes.Status200OK)]
-        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         public async Task<ActionResult<List<RetailMapDto>>> GetMap(
             [FromQuery] string? chain,
             CancellationToken ct = default)
@@ -49,11 +47,10 @@ namespace ChanguitoApp.API.Controllers
         /// <param name="id">Identificador del comercio.</param>
         /// <param name="ct">Token de cancelación.</param>
         /// <response code="200">Comercio encontrado.</response>
-        /// <response code="401">El usuario no está autenticado.</response>
         /// <response code="404">El comercio no existe.</response>
         [HttpGet("{id:guid}")]
+        [AllowAnonymous]
         [ProducesResponseType(typeof(RetailResponseDto), StatusCodes.Status200OK)]
-        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<RetailResponseDto>> GetById(Guid id, CancellationToken ct = default)
             => Ok(await _service.GetByIdAsync(id, ct));

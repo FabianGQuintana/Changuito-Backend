@@ -33,8 +33,6 @@ namespace ChanguitoApp.Application.Services
 
         public async Task<RetailResponseDto> GetByIdAsync(Guid id, CancellationToken ct = default)
         {
-            _currentUser.EnsureAuthenticated();
-
             var retail = await _unitOfWork.Retails.GetByIdWithDetailsAsync(id, ct)
                 ?? throw NotFoundException.For("Comercio", id);
 
@@ -43,16 +41,12 @@ namespace ChanguitoApp.Application.Services
 
         public async Task<List<RetailResponseDto>> GetAllAsync(CancellationToken ct = default)
         {
-            _currentUser.EnsureAuthenticated();
-
             var retails = await _unitOfWork.Retails.GetAllWithSchedulesAsync(ct);
             return retails.ToDtoList();
         }
 
         public async Task<List<RetailMapDto>> GetMapAsync(string? chain, CancellationToken ct = default)
         {
-            _currentUser.EnsureAuthenticated();
-
             var addresses = await _unitOfWork.Addresses.GetAllWithRetailAsync(ct);
             var result = new List<RetailMapDto>();
 

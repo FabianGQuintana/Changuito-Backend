@@ -54,7 +54,7 @@ namespace ChanguitoApp.Application.Services
 
         public async Task<ComparisonResultDto> CompareAsync(CompareListDto dto, CancellationToken ct = default)
         {
-            _currentUser.EnsureAuthenticated();
+            // Libre, sin sesión (MVP): cualquiera puede comparar una lista armada en el momento
             await _validator.ValidateRequestAsync(dto, ct);
             return await CompareItemsAsync(dto.Items, ct);
         }

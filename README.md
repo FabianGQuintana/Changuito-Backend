@@ -93,6 +93,8 @@ Fuente: **Precios Claros – base SEPA**, Secretaría de Comercio de la Nación 
 
 ## Mapa y comparador
 
+**Acceso en el MVP:** consultar comercios, productos, precios, categorías, direcciones, horarios, el mapa y comparar una lista armada en el momento es **libre, sin sesión**. La sesión solo se pide para guardar y comparar las listas propias del usuario. Escribir el catálogo y las importaciones es solo Admin.
+
 - `GET /api/retails/map?chain=` devuelve los comercios con latitud y longitud para los marcadores del mapa.
 - `GET /api/shoppinglists/{id}/comparison` compara una lista guardada (solo su dueño o un Admin) y `POST /api/comparisons` compara una lista armada en el momento (`{ "items": [{ "productId": "...", "amount": 2 }] }`).
 - Por cada comercio devuelve el total, el % de cobertura, los productos que tiene con su precio y fecha, y los que le faltan. Además indica `bestCompleteRetailId` (el más barato con la lista completa), `cheapestRetailId` (el total más bajo aunque le falten productos), `bestCoverageRetailId` y `warnings` en texto para mostrar, por ejemplo cuando el más barato no tiene toda la lista.

@@ -34,8 +34,6 @@ namespace ChanguitoApp.Application.Services
 
         public async Task<ScheduleResponseDto> GetByIdAsync(Guid id, CancellationToken ct = default)
         {
-            _currentUser.EnsureAuthenticated();
-
             var schedule = await _unitOfWork.Schedules.GetByIdWithRetailAsync(id, ct)
                 ?? throw NotFoundException.For("Horario", id);
 
@@ -44,8 +42,6 @@ namespace ChanguitoApp.Application.Services
 
         public async Task<List<ScheduleResponseDto>> GetAllAsync(CancellationToken ct = default)
         {
-            _currentUser.EnsureAuthenticated();
-
             var schedules = await _unitOfWork.Schedules.GetAllAsync(ct);
             return schedules.ToDtoList();
         }

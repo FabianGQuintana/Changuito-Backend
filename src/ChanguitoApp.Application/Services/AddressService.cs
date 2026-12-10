@@ -33,8 +33,6 @@ namespace ChanguitoApp.Application.Services
 
         public async Task<AddressResponseDto> GetByIdAsync(Guid id, CancellationToken ct = default)
         {
-            _currentUser.EnsureAuthenticated();
-
             var address = await _unitOfWork.Addresses.GetByIdWithRetailAsync(id, ct)
                 ?? throw NotFoundException.For("Dirección", id);
 
@@ -43,8 +41,6 @@ namespace ChanguitoApp.Application.Services
 
         public async Task<List<AddressResponseDto>> GetAllAsync(CancellationToken ct = default)
         {
-            _currentUser.EnsureAuthenticated();
-
             var addresses = await _unitOfWork.Addresses.GetAllWithRetailAsync(ct);
             return addresses.ToDtoList();
         }

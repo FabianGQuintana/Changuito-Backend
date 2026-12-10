@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace ChanguitoApp.API.Controllers
 {
     /// <summary>
-    /// Direcciones de los comercios. La lectura requiere autenticación;
+    /// Direcciones de los comercios. La lectura es libre (sin sesión);
     /// las escrituras son exclusivas del rol Admin.
     /// </summary>
     [ApiController]
@@ -25,10 +25,9 @@ namespace ChanguitoApp.API.Controllers
         /// <summary>Lista todas las direcciones activas.</summary>
         /// <param name="ct">Token de cancelación.</param>
         /// <response code="200">Direcciones encontradas.</response>
-        /// <response code="401">El usuario no está autenticado.</response>
         [HttpGet]
+        [AllowAnonymous]
         [ProducesResponseType(typeof(List<AddressResponseDto>), StatusCodes.Status200OK)]
-        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         public async Task<ActionResult<List<AddressResponseDto>>> GetAll(CancellationToken ct = default)
             => Ok(await _service.GetAllAsync(ct));
 
@@ -36,11 +35,10 @@ namespace ChanguitoApp.API.Controllers
         /// <param name="id">Identificador de la dirección.</param>
         /// <param name="ct">Token de cancelación.</param>
         /// <response code="200">Dirección encontrada.</response>
-        /// <response code="401">El usuario no está autenticado.</response>
         /// <response code="404">La dirección no existe.</response>
         [HttpGet("{id:guid}")]
+        [AllowAnonymous]
         [ProducesResponseType(typeof(AddressResponseDto), StatusCodes.Status200OK)]
-        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<AddressResponseDto>> GetById(Guid id, CancellationToken ct = default)
             => Ok(await _service.GetByIdAsync(id, ct));

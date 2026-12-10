@@ -36,16 +36,15 @@ namespace ChanguitoApp.API.Controllers
         public async Task<ActionResult<ComparisonResultDto>> CompareShoppingList(Guid id, CancellationToken ct = default)
             => Ok(await _service.CompareShoppingListAsync(id, ct));
 
-        /// <summary>Compara una lista armada en el momento, sin guardarla.</summary>
+        /// <summary>Compara una lista armada en el momento, sin guardarla. Libre, sin sesión.</summary>
         /// <param name="dto">Productos y cantidades.</param>
         /// <param name="ct">Token de cancelación.</param>
         /// <response code="200">Comparación por comercio.</response>
         /// <response code="400">Datos inválidos.</response>
-        /// <response code="401">El usuario no está autenticado.</response>
         [HttpPost("api/comparisons")]
+        [AllowAnonymous]
         [ProducesResponseType(typeof(ComparisonResultDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         public async Task<ActionResult<ComparisonResultDto>> Compare(
             [FromBody] CompareListDto dto,
             CancellationToken ct = default)

@@ -122,6 +122,27 @@ namespace ChanguitoApp.UnitTests.Comparison
             => await Assert.ThrowsAsync<ChanguitoApp.Application.Common.Exceptions.ValidationException>(
                 () => _sut.CompareAsync(new CompareListDto()));
 
+        [Fact]
+        public async Task Compare_SinSesion_FuncionaIgual()
+        {
+            _currentUser.SetupGet(c => c.IsAuthenticated).Returns(false);
+            _currentUser.SetupGet(c => c.UserId).Returns((Guid?)null);
+
+            var result = await _sut.CompareAsync(List());
+
+            Assert.Equal(2, result.Retails.Count);
+        }
+
+        [Fact]
+        public async Task CompareShoppingList_SinSesion_LanzaUnauthorized()
+        {
+            _currentUser.SetupGet(c => c.IsAuthenticated).Returns(false);
+            _currentUser.SetupGet(c => c.UserId).Returns((Guid?)null);
+
+            await Assert.ThrowsAsync<ChanguitoApp.Application.Common.Exceptions.UnauthorizedException>(
+                () => _sut.CompareShoppingListAsync(Guid.NewGuid()));
+        }
+
         private static Product NewProduct(string name) => new()
         {
             Name = name, Brand = "Marca", Image = "", UnitOfMeasurement = "unidad"
