@@ -28,5 +28,8 @@ namespace ChanguitoApp.Application.Interfaces.Repositories
 
         // Listado completo de comercios con sus horarios (solo lectura)
         Task<IEnumerable<Retail>> GetAllWithSchedulesAsync(CancellationToken ct = default);
+
+        // Sucursal según su id en la fuente externa (ej. "SEPA:10-3-561"), con tracking
+        Task<Retail?> GetByExternalIdAsync(string externalId, CancellationToken ct = default);
     }
 }

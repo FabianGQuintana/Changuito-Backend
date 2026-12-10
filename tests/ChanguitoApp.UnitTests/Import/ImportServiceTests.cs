@@ -1,0 +1,186 @@
+using System.Runtime.CompilerServices;
+using ChanguitoApp.Application.DTOs.Import;
+using ChanguitoApp.Application.Import;
+using ChanguitoApp.Application.Interfaces;
+using ChanguitoApp.Application.Interfaces.Import;
+using ChanguitoApp.Application.Interfaces.Repositories;
+using ChanguitoApp.Application.Interfaces.Security;
+using ChanguitoApp.Application.Services;
+using ChanguitoApp.Domain.Entities;
+using ChanguitoApp.Domain.Enums;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using Moq;
+
+namespace ChanguitoApp.UnitTests.Import
+{
+    public class ImportServiceTests
+    {
+        private const string KnownEan = "7791234000012";
+        private const string NewEan = "7791234000029";
+
+        private readonly Mock<IUnitOfWork> _unitOfWork = new();
+        private readonly Mock<IRetailRepository> _retails = new();
+        private readonly Mock<IAddressRepository> _addresses = new();
+        private readonly Mock<IScheduleRepository> _schedules = new();
+        private readonly Mock<IProductRepository> _products = new();
+        private readonly Mock<IPriceRepository> _prices = new();
+        private readonly Mock<ICategoryRepository> _categories = new();
+        private readonly Mock<IRetailProductRepository> _retailProducts = new();
+        private readonly Mock<IImportRunRepository> _runs = new();
+
+        private readonly Retail _retail = new() { Name = "Carrefour Centro", Zone = "Corrientes", ExternalId = "SEPA:10-1-561" };
+        private readonly Guid _knownProductId = Guid.NewGuid();
+        private readonly List<Price> _addedPrices = new();
+        private readonly List<Product> _addedProducts = new();
+        private readonly List<RetailProduct> _addedRetailProducts = new();
+        private ImportRun? _run;
+
+        public ImportServiceTests()
+        {
+            _unitOfWork.SetupGet(u => u.Retails).Returns(_retails.Object);
+            _unitOfWork.SetupGet(u => u.Addresses).Returns(_addresses.Object);
+            _unitOfWork.SetupGet(u => u.Schedules).Returns(_schedules.Object);
+            _unitOfWork.SetupGet(u => u.Products).Returns(_products.Object);
+            _unitOfWork.SetupGet(u => u.Prices).Returns(_prices.Object);
+            _unitOfWork.SetupGet(u => u.Categories).Returns(_categories.Object);
+            _unitOfWork.SetupGet(u => u.RetailProducts).Returns(_retailProducts.Object);
+            _unitOfWork.SetupGet(u => u.ImportRuns).Returns(_runs.Object);
+
+            _categories.Setup(c => c.GetByNameAsync("Sin categorizar", It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new Category { Name = "Sin categorizar" });
+
+            _retails.Setup(r => r.GetByExternalIdAsync(_retail.ExternalId!, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(_retail);
+
+            _products.Setup(p => p.GetEanIndexAsync(It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new Dictionary<string, Guid> { [KnownEan] = _knownProductId });
+            _products.Setup(p => p.GetCandidatesWithoutEanAsync(It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new List<ProductMatchCandidate>());
+            _products.Setup(p => p.AddAsync(It.IsAny<Product>(), It.IsAny<CancellationToken>()))
+                .Callback<Product, CancellationToken>((p, _) => _addedProducts.Add(p))
+                .ReturnsAsync((Product p, CancellationToken _) => p);
+
+            _retailProducts.Setup(r => r.GetByRetailAsync(_retail.Id, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new List<RetailProduct>());
+            _retailProducts.Setup(r => r.AddAsync(It.IsAny<RetailProduct>(), It.IsAny<CancellationToken>()))
+                .Callback<RetailProduct, CancellationToken>((rp, _) => _addedRetailProducts.Add(rp))
+                .ReturnsAsync((RetailProduct rp, CancellationToken _) => rp);
+
+            _prices.Setup(p => p.AddAsync(It.IsAny<Price>(), It.IsAny<CancellationToken>()))
+                .Callback<Price, CancellationToken>((p, _) => _addedPrices.Add(p))
+                .ReturnsAsync((Price p, CancellationToken _) => p);
+
+            _runs.Setup(r => r.AddAsync(It.IsAny<ImportRun>(), It.IsAny<CancellationToken>()))
+                .Callback<ImportRun, CancellationToken>((r, _) => _run = r)
+                .ReturnsAsync((ImportRun r, CancellationToken _) => r);
+            _runs.Setup(r => r.GetByIdAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(() => _run);
+        }
+
+        private ImportService CreateSut(params SourceRowDto[] rows)
+        {
+            var branch = new SourceBranchDto(
+                new SourceRetailDto(_retail.ExternalId!, "Carrefour", "Centro", null, "Av. 3 de Abril", "1200",
+                    -27.46, -58.83, "Corrientes", "AR-W", new Dictionary<DayOfWeek, string>()),
+                rows, 0);
+
+            return new ImportService(
+                _unitOfWork.Object,
+                new IPriceSource[] { new FakeSource(branch) },
+                new ImportQueue(),
+                Mock.Of<ICurrentUserService>(),
+                Options.Create(new ImportOptions()),
+                NullLogger<ImportService>.Instance);
+        }
+
+        private void LatestPriceIs(decimal value, string quantity)
+            => _prices.Setup(p => p.GetLatestByRetailAsync(_retail.Id, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new[] { new Price { ProductId = _knownProductId, RetailId = _retail.Id, Value = value, Quantity = quantity, Source = "SEPA" } });
+
+        private static SourceRowDto Yerba(decimal price)
+            => new(KnownEan, KnownEan, "YERBA PLAYADITO 500 GR", "PLAYADITO", 500, "gr", price);
+
+        [Fact]
+        public async Task Run_PrecioIgualAlUltimo_NoCreaPrecio()
+        {
+            LatestPriceIs(2150.50m, "0.5");
+
+            var result = await CreateSut(Yerba(2150.50m)).RunAsync("SEPA");
+
+            Assert.Empty(_addedPrices);
+            Assert.Equal(1, result.PricesUnchanged);
+            Assert.Equal(nameof(ImportRunStatus.Succeeded), result.RunStatus);
+        }
+
+        [Fact]
+        public async Task Run_PrecioDistinto_AgregaPrecioNuevoAlHistorial()
+        {
+            LatestPriceIs(2000m, "0.5");
+
+            var result = await CreateSut(Yerba(2150.50m)).RunAsync("SEPA");
+
+            var price = Assert.Single(_addedPrices);
+            Assert.Equal(_knownProductId, price.ProductId);
+            Assert.Equal(2150.50m, price.Value);
+            Assert.Equal("0.5", price.Quantity);
+            Assert.Equal("SEPA", price.Source);
+            Assert.Equal(1, result.PricesCreated);
+        }
+
+        [Fact]
+        public async Task Run_EanDesconocido_CreaProductoYPrecio()
+        {
+            LatestPriceIs(1m, "1");
+
+            var result = await CreateSut(new SourceRowDto(NewEan, NewEan, "FIDEOS TALLARIN 500 GR", "MAROLIO", 500, "gr", 900m))
+                .RunAsync("SEPA");
+
+            var product = Assert.Single(_addedProducts);
+            Assert.Equal(NewEan, product.Ean);
+            Assert.Equal("Fideos Tallarin 500 Gr", product.Name);
+            Assert.Equal("Marolio", product.Brand);
+            Assert.Equal("kg", product.UnitOfMeasurement);
+            Assert.Equal(product.Id, Assert.Single(_addedPrices).ProductId);
+            Assert.Equal(1, result.ProductsCreated);
+        }
+
+        [Fact]
+        public async Task Run_SinEanYSinCoincidencia_QuedaSinAsociar()
+        {
+            LatestPriceIs(1m, "1");
+
+            var result = await CreateSut(new SourceRowDto("INT-55", null, "PAN FRANCES", null, 1, "kg", 1800m))
+                .RunAsync("SEPA");
+
+            var rp = Assert.Single(_addedRetailProducts);
+            Assert.Null(rp.ProductId);
+            Assert.Equal(1800m, rp.RawPrice);
+            Assert.Empty(_addedPrices);
+            Assert.Empty(_addedProducts);
+            Assert.Equal(1, result.Unmatched);
+        }
+
+        [Fact]
+        public async Task Run_SinFilas_MarcaLaCorridaComoFallida()
+        {
+            var result = await CreateSut().RunAsync("SEPA");
+
+            Assert.Equal(nameof(ImportRunStatus.Failed), result.RunStatus);
+            Assert.NotNull(result.ErrorMessage);
+        }
+
+        private sealed class FakeSource : IPriceSource
+        {
+            private readonly SourceBranchDto _branch;
+            public FakeSource(SourceBranchDto branch) => _branch = branch;
+            public string Name => "SEPA";
+
+            public async IAsyncEnumerable<SourceBranchDto> ReadAsync([EnumeratorCancellation] CancellationToken ct)
+            {
+                await Task.Yield();
+                yield return _branch;
+            }
+        }
+    }
+}

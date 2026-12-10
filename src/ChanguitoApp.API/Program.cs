@@ -3,6 +3,8 @@ using System.Reflection;
 using System.Security.Claims;
 using System.Text;
 using ChanguitoApp.API.Middleware;
+using ChanguitoApp.API.Workers;
+using ChanguitoApp.Application.Import;
 using ChanguitoApp.Application;
 using ChanguitoApp.Domain.Enums;
 using ChanguitoApp.Infrastructure;
@@ -17,6 +19,13 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+
+#endregion
+
+#region Cargas automáticas (SEPA)
+
+builder.Services.Configure<ImportOptions>(builder.Configuration.GetSection(ImportOptions.SectionName));
+builder.Services.AddHostedService<ImportWorker>();
 
 #endregion
 

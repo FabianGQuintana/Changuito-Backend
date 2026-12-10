@@ -1,4 +1,5 @@
-﻿using ChanguitoApp.Domain.Entities;
+﻿using ChanguitoApp.Application.Import;
+using ChanguitoApp.Domain.Entities;
 
 namespace ChanguitoApp.Application.Interfaces.Repositories
 {
@@ -26,5 +27,14 @@ namespace ChanguitoApp.Application.Interfaces.Repositories
 
         // Listado completo de productos con su categoría (solo lectura)
         Task<IEnumerable<Product>> GetAllWithCategoryAsync(CancellationToken ct = default);
+
+        // Producto activo con ese código de barras (con tracking)
+        Task<Product?> GetByEanAsync(string ean, CancellationToken ct = default);
+
+        // Índice EAN -> Id de todos los productos activos con código (para el matching de las cargas)
+        Task<Dictionary<string, Guid>> GetEanIndexAsync(CancellationToken ct = default);
+
+        // Productos activos sin EAN, con los datos mínimos para el matching por texto
+        Task<List<ProductMatchCandidate>> GetCandidatesWithoutEanAsync(CancellationToken ct = default);
     }
 }

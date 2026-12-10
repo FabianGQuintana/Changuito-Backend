@@ -94,5 +94,14 @@ namespace ChanguitoApp.Infrastructure.Repositories
         }
 
         #endregion
+
+        #region Consultas para cargas automáticas
+
+        public async Task<Retail?> GetByExternalIdAsync(string externalId, CancellationToken ct = default)
+        {
+            return await _dbSet.FirstOrDefaultAsync(r => r.ExternalId == externalId, ct);
+        }
+
+        #endregion
     }
 }

@@ -20,6 +20,8 @@ namespace ChanguitoApp.Application.Interfaces
         IProductRepository Products { get; }
         IPriceRepository Prices { get; }
         ICategoryRepository Categories { get; }
+        IRetailProductRepository RetailProducts { get; }
+        IImportRunRepository ImportRuns { get; }
 
         #endregion
 
@@ -30,5 +32,9 @@ namespace ChanguitoApp.Application.Interfaces
         Task BeginTransactionAsync(CancellationToken ct = default);
         Task CommitTransactionAsync(CancellationToken ct = default);
         Task RollbackTransactionAsync(CancellationToken ct = default);
+
+        // Suelta todas las entidades trackeadas. Lo usan las cargas masivas entre lotes
+        // para que la memoria no crezca con cada SaveAsync.
+        void ClearChangeTracker();
     }
 }

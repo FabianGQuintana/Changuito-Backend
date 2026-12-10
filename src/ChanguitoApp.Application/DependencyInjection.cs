@@ -1,3 +1,5 @@
+using ChanguitoApp.Application.Import;
+using ChanguitoApp.Application.Interfaces.Import;
 using ChanguitoApp.Application.Interfaces.Security;
 using ChanguitoApp.Application.Interfaces.Services;
 using ChanguitoApp.Application.Services;
@@ -31,6 +33,10 @@ namespace ChanguitoApp.Application
             services.AddScoped<IShoppingListService, ShoppingListService>();
             services.AddScoped<IShoppingListItemService, ShoppingListItemService>();
             services.AddScoped<IReportService, ReportService>();
+
+            // Cargas automáticas de productos y precios
+            services.AddScoped<IImportService, ImportService>();
+            services.AddSingleton<IImportQueue, ImportQueue>();
 
             return services;
         }

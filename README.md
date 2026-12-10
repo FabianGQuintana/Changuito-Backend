@@ -77,6 +77,18 @@ Reglas del equipo:
 - Quien cambia las entidades crea y commitea la migración; los demás hacen pull y `database update`.
 - No editar ni borrar migraciones ya compartidas.
 
+## Carga automática de productos y precios (SEPA)
+
+Fuente: **Precios Claros – base SEPA**, Secretaría de Comercio de la Nación ([datos.produccion.gob.ar](https://datos.produccion.gob.ar/dataset/sepa-precios)), licencia **CC BY 4.0**. El frontend tiene que mostrar esa atribución en el pie.
+
+- Se importan **solo las sucursales de Corrientes** (`sucursales_provincia = AR-W`). Los comercios sin sucursales ahí se saltean sin leer sus productos. Para limitar a una ciudad, completar `Import:Sepa:Localities` (ej. `["Corrientes"]`).
+- Corre sola todos los días a las 04:00 de Argentina (`Import:Schedule:DailyAtUtc = 07:00`) y a pedido con `POST /api/imports/sepa/run` (solo Admin, responde 202).
+- Para probar con un zip ya descargado, poné su ruta en User Secrets: `dotnet user-secrets set "Import:Sepa:LocalZipPath" "C:/ruta/sepa_jueves.zip" --project src/ChanguitoApp.API`. Si está vacío, baja el último zip publicado.
+- Cada sucursal es un `Retail` (`ExternalId = SEPA:comercio-bandera-sucursal`) con su `Address` y `Schedule`.
+- El matching de productos es por EAN. Los que vienen sin EAN y no coinciden por nombre + marca + unidad quedan en `RetailProducts` sin `ProductId` para que un admin los asocie (`GET /api/imports/unmatched`, `PATCH /api/imports/unmatched/{id}`).
+- Solo se agrega un `Price` cuando cambia el valor o la presentación (el historial no crece si el precio es el mismo).
+- Cada corrida deja su resumen en `ImportRuns` (`GET /api/imports/runs`).
+
 ## Convención de commits
 
 Conventional Commits, por ejemplo `feat(database): configure PostgreSQL connection`.

@@ -1,12 +1,15 @@
 using ChanguitoApp.Application.Interfaces;
 using ChanguitoApp.Application.Interfaces.Repositories;
 using ChanguitoApp.Application.Interfaces.Security;
+using ChanguitoApp.Application.Interfaces.Import;
+using ChanguitoApp.Infrastructure.Import.Sepa;
 using ChanguitoApp.Infrastructure.Persistence;
 using ChanguitoApp.Infrastructure.Repositories;
 using ChanguitoApp.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace ChanguitoApp.Infrastructure
 {
@@ -41,6 +44,27 @@ namespace ChanguitoApp.Infrastructure
             services.AddScoped<IAddressRepository, AddressRepository>();
             services.AddScoped<IPriceRepository, PriceRepository>();
             services.AddScoped<ICategoryRepository, CategoryRepository>();
+            services.AddScoped<IRetailProductRepository, RetailProductRepository>();
+            services.AddScoped<IImportRunRepository, ImportRunRepository>();
+
+            #endregion
+
+            #region Cargas automáticas (SEPA)
+
+            services.AddOptions<SepaOptions>()
+                .Bind(configuration.GetSection(SepaOptions.SectionName))
+                .Validate(o => o.Provinces.Count > 0,
+                    "Import:Sepa:Provinces debe tener al menos una provincia (Corrientes = AR-W).")
+                .ValidateOnStart();
+
+            services.AddHttpClient<SepaPriceSource>((sp, client) =>
+            {
+                var options = sp.GetRequiredService<IOptions<SepaOptions>>().Value;
+                client.DefaultRequestHeaders.UserAgent.ParseAdd(options.UserAgent);
+                // La descarga tiene su propio límite (DownloadTimeoutMinutes)
+                client.Timeout = Timeout.InfiniteTimeSpan;
+            });
+            services.AddScoped<IPriceSource>(sp => sp.GetRequiredService<SepaPriceSource>());
 
             #endregion
 

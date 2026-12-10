@@ -26,6 +26,8 @@ namespace ChanguitoApp.Infrastructure.Repositories
         private IProductRepository? _products;
         private IPriceRepository? _prices;
         private ICategoryRepository? _categories;
+        private IRetailProductRepository? _retailProducts;
+        private IImportRunRepository? _importRuns;
 
         #endregion
 
@@ -50,10 +52,14 @@ namespace ChanguitoApp.Infrastructure.Repositories
         public IProductRepository Products => _products ??= new ProductRepository(_context);
         public IPriceRepository Prices => _prices ??= new PriceRepository(_context);
         public ICategoryRepository Categories => _categories ??= new CategoryRepository(_context);
+        public IRetailProductRepository RetailProducts => _retailProducts ??= new RetailProductRepository(_context);
+        public IImportRunRepository ImportRuns => _importRuns ??= new ImportRunRepository(_context);
         #endregion
 
         public async Task<int> SaveAsync(CancellationToken ct = default)
             => await _context.SaveChangesAsync(ct);
+
+        public void ClearChangeTracker() => _context.ChangeTracker.Clear();
 
         public async Task BeginTransactionAsync(CancellationToken ct = default)
         {

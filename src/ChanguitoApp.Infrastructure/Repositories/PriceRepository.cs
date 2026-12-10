@@ -113,5 +113,30 @@ namespace ChanguitoApp.Infrastructure.Repositories
         }
 
         #endregion
+
+        #region Consultas para cargas automáticas
+
+        public async Task<IEnumerable<Price>> GetLatestByRetailAsync(Guid retailId, CancellationToken ct = default)
+        {
+            var latestIds = await _dbSet
+                .AsNoTracking()
+                .Where(p => p.RetailId == retailId)
+                .GroupBy(p => p.ProductId)
+                .Select(g => g.OrderByDescending(p => p.CreatedAt)
+                              .ThenByDescending(p => p.Id)
+                              .Select(p => p.Id)
+                              .First())
+                .ToListAsync(ct);
+
+            if (latestIds.Count == 0)
+                return Enumerable.Empty<Price>();
+
+            return await _dbSet
+                .AsNoTracking()
+                .Where(p => latestIds.Contains(p.Id))
+                .ToListAsync(ct);
+        }
+
+        #endregion
     }
 }

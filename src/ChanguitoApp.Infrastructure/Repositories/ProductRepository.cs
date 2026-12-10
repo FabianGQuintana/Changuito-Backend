@@ -1,4 +1,5 @@
-﻿using ChanguitoApp.Application.Interfaces.Repositories;
+﻿using ChanguitoApp.Application.Import;
+using ChanguitoApp.Application.Interfaces.Repositories;
 using ChanguitoApp.Domain.Entities;
 using ChanguitoApp.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -81,6 +82,32 @@ namespace ChanguitoApp.Infrastructure.Repositories
             return await GetWithCategoryQuery()
                 .AsNoTracking()
                 .OrderBy(p => p.Name)
+                .ToListAsync(ct);
+        }
+
+        #endregion
+
+        #region Consultas para cargas automáticas
+
+        public async Task<Product?> GetByEanAsync(string ean, CancellationToken ct = default)
+        {
+            return await _dbSet.FirstOrDefaultAsync(p => p.Ean == ean, ct);
+        }
+
+        public async Task<Dictionary<string, Guid>> GetEanIndexAsync(CancellationToken ct = default)
+        {
+            return await _dbSet
+                .AsNoTracking()
+                .Where(p => p.Ean != null)
+                .ToDictionaryAsync(p => p.Ean!, p => p.Id, ct);
+        }
+
+        public async Task<List<ProductMatchCandidate>> GetCandidatesWithoutEanAsync(CancellationToken ct = default)
+        {
+            return await _dbSet
+                .AsNoTracking()
+                .Where(p => p.Ean == null)
+                .Select(p => new ProductMatchCandidate(p.Id, p.Name, p.Brand, p.UnitOfMeasurement))
                 .ToListAsync(ct);
         }
 
