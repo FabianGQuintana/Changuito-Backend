@@ -22,7 +22,11 @@ namespace ChanguitoApp.Infrastructure.Persistence.Configurations
 
             builder.Property(u => u.PasswordHash).IsRequired();
 
+            builder.Property(u => u.FailedLoginAttempts)
+                .IsRequired()
+                .HasDefaultValue(0);
 
+            builder.Property(u => u.LockoutEndUtc);
 
             //Relacion con Role 1:N
             builder.HasOne(u => u.Role)

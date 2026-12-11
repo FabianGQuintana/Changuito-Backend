@@ -22,6 +22,7 @@ namespace ChanguitoApp.Application.Interfaces
         ICategoryRepository Categories { get; }
         IRetailProductRepository RetailProducts { get; }
         IImportRunRepository ImportRuns { get; }
+        IRefreshTokenRepository RefreshTokens { get; }
 
         #endregion
 

@@ -29,17 +29,23 @@ namespace ChanguitoApp.Application.Mappers
         }
 
         /// <summary>
-        /// Construye la respuesta de autenticación con el token y los datos básicos del usuario.
+        /// Construye la respuesta de autenticación con el access token, refresh token y datos básicos del usuario.
         /// </summary>
-        public static AuthResponseDto ToAuthResponse(this User entity, JwtTokenResult token)
+        public static AuthResponseDto ToAuthResponse(
+            this User entity,
+            JwtTokenResult token,
+            RefreshTokenResult refreshToken)
         {
             ArgumentNullException.ThrowIfNull(entity);
             ArgumentNullException.ThrowIfNull(token);
+            ArgumentNullException.ThrowIfNull(refreshToken);
 
             return new AuthResponseDto
             {
                 AccessToken = token.AccessToken,
                 ExpiresAt = token.ExpiresAt,
+                RefreshToken = refreshToken.RawToken,
+                RefreshTokenExpiresAt = refreshToken.ExpiresAtUtc,
                 TokenType = "Bearer",
                 User = entity.ToDto()
             };
