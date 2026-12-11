@@ -27,7 +27,6 @@ No forman parte del alcance actual.
 - **Panel de administración (dashboard Admin)**: interfaz y endpoints de gestión para las
   operaciones exclusivas de Admin ya expuestas en la capa de servicios: usuarios, roles,
   categorías, productos, precios, comercios (retails), direcciones, horarios y reportes.
-- Flujo para que el Admin resuelva reportes (`Pending` → `Resolved`/`Rejected`) con historial.
 
 ## Datos y seed
 

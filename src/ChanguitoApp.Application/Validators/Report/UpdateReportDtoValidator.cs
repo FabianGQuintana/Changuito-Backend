@@ -16,6 +16,10 @@ namespace ChanguitoApp.Application.Validators.Report
             RuleFor(x => x.Description)
                 .MaximumLength(1000).WithMessage("La descripción no puede superar los 1000 caracteres.")
                 .When(x => !string.IsNullOrEmpty(x.Description));
+
+            RuleFor(x => x.ResolutionNote)
+                .MaximumLength(1000).WithMessage("La nota de resolución no puede superar los 1000 caracteres.")
+                .When(x => !string.IsNullOrEmpty(x.ResolutionNote));
         }
     }
 }

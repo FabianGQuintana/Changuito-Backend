@@ -446,6 +446,9 @@ namespace ChanguitoApp.Infrastructure.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
 
+                    b.Property<Guid?>("GeneratedPriceId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime?>("LastModifiedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -459,6 +462,16 @@ namespace ChanguitoApp.Infrastructure.Migrations
                     b.Property<Guid>("PriceId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("ResolutionNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTime?>("ResolvedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ResolvedByUserId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("text");
@@ -468,7 +481,15 @@ namespace ChanguitoApp.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("GeneratedPriceId");
+
                     b.HasIndex("PriceId");
+
+                    b.HasIndex("ResolvedAtUtc");
+
+                    b.HasIndex("ResolvedByUserId");
+
+                    b.HasIndex("Status");
 
                     b.HasIndex("UserId");
 
@@ -965,11 +986,21 @@ namespace ChanguitoApp.Infrastructure.Migrations
 
             modelBuilder.Entity("ChanguitoApp.Domain.Entities.Report", b =>
                 {
+                    b.HasOne("ChanguitoApp.Domain.Entities.Price", "GeneratedPrice")
+                        .WithMany()
+                        .HasForeignKey("GeneratedPriceId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("ChanguitoApp.Domain.Entities.Price", "Price")
                         .WithMany("Reports")
                         .HasForeignKey("PriceId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("ChanguitoApp.Domain.Entities.User", "ResolvedByUser")
+                        .WithMany()
+                        .HasForeignKey("ResolvedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("ChanguitoApp.Domain.Entities.User", "User")
                         .WithMany("Reports")
@@ -977,7 +1008,11 @@ namespace ChanguitoApp.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.Navigation("GeneratedPrice");
+
                     b.Navigation("Price");
+
+                    b.Navigation("ResolvedByUser");
 
                     b.Navigation("User");
                 });
