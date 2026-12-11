@@ -28,6 +28,7 @@ namespace ChanguitoApp.Infrastructure.Repositories
         private ICategoryRepository? _categories;
         private IRetailProductRepository? _retailProducts;
         private IImportRunRepository? _importRuns;
+        private IRefreshTokenRepository? _refreshTokens;
 
         #endregion
 
@@ -54,6 +55,7 @@ namespace ChanguitoApp.Infrastructure.Repositories
         public ICategoryRepository Categories => _categories ??= new CategoryRepository(_context);
         public IRetailProductRepository RetailProducts => _retailProducts ??= new RetailProductRepository(_context);
         public IImportRunRepository ImportRuns => _importRuns ??= new ImportRunRepository(_context);
+        public IRefreshTokenRepository RefreshTokens => _refreshTokens ??= new RefreshTokenRepository(_context);
         #endregion
 
         public async Task<int> SaveAsync(CancellationToken ct = default)

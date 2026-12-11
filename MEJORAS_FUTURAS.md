@@ -5,13 +5,9 @@ No forman parte del alcance actual.
 
 ## Seguridad
 
-- **Refresh tokens**: hoy solo existe access token de corta duración. Implementar refresh token
-  con rotación, revocación y almacenamiento seguro (hash en base de datos).
-- **Rate limiting** en `/api/auth/login` y `/api/auth/register` para mitigar fuerza bruta.
 - **Confirmar los orígenes CORS con el equipo de frontend**: hoy `Cors:AllowedOrigins` está vacío
   por defecto (CORS deshabilitado). Agregar los orígenes definitivos en `appsettings.json`
   (producción) o `appsettings.Development.json` (desarrollo), sin tocar código.
-- **Bloqueo temporal de cuenta** tras intentos fallidos de login.
 
 ## Arquitectura
 

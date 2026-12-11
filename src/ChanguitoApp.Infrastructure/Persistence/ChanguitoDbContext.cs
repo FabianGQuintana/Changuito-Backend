@@ -29,6 +29,7 @@ namespace ChanguitoApp.Infrastructure.Persistence
         public DbSet<Address> Addresses { get; set; }
         public DbSet<RetailProduct> RetailProducts { get; set; }
         public DbSet<ImportRun> ImportRuns { get; set; }
+        public DbSet<RefreshToken> RefreshTokens { get; set; }
 
         #endregion
 

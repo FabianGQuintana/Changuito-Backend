@@ -79,6 +79,11 @@ namespace ChanguitoApp.API.Middleware
                 problem.Extensions["errors"] = validationException.Errors;
             }
 
+            if (exception is AccountLockedException lockedException && lockedException.LockoutEndUtc.HasValue)
+            {
+                problem.Extensions["lockoutEndUtc"] = lockedException.LockoutEndUtc.Value;
+            }
+
             if (_environment.IsDevelopment())
             {
                 problem.Extensions["exception"] = exception.ToString();
@@ -119,6 +124,11 @@ namespace ChanguitoApp.API.Middleware
                     StatusCodes.Status403Forbidden,
                     "Acceso denegado",
                     forbidden.Message),
+
+                AccountLockedException locked => (
+                    StatusCodes.Status423Locked,
+                    "Cuenta bloqueada temporalmente",
+                    locked.Message),
 
                 DbUpdateException => (
                     StatusCodes.Status409Conflict,

@@ -1,3 +1,4 @@
+using ChanguitoApp.Application.Common.Options;
 using ChanguitoApp.Application.Interfaces;
 using ChanguitoApp.Application.Interfaces.Repositories;
 using ChanguitoApp.Application.Interfaces.Security;
@@ -46,6 +47,7 @@ namespace ChanguitoApp.Infrastructure
             services.AddScoped<ICategoryRepository, CategoryRepository>();
             services.AddScoped<IRetailProductRepository, RetailProductRepository>();
             services.AddScoped<IImportRunRepository, ImportRunRepository>();
+            services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
 
             #endregion
 
@@ -75,6 +77,7 @@ namespace ChanguitoApp.Infrastructure
 
             services.AddScoped<IPasswordHasher, BcryptPasswordHasher>();
             services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
+            services.AddScoped<IRefreshTokenGenerator, RefreshTokenGenerator>();
             services.AddScoped<ICurrentUserService, CurrentUserService>();
 
             services.AddOptions<JwtSettings>()
@@ -93,6 +96,16 @@ namespace ChanguitoApp.Infrastructure
                 .Bind(configuration.GetSection(PasswordHasherSettings.SectionName))
                 .Validate(s => s.WorkFactor is >= 4 and <= 31,
                     "Security:PasswordHasher:WorkFactor debe estar entre 4 y 31.")
+                .ValidateOnStart();
+
+            services.AddOptions<AuthSecurityOptions>()
+                .Bind(configuration.GetSection(AuthSecurityOptions.SectionName))
+                .Validate(s => s.RefreshTokenDays > 0,
+                    "Security:Auth:RefreshTokenDays debe ser mayor a 0.")
+                .Validate(s => s.MaxFailedLoginAttempts > 0,
+                    "Security:Auth:MaxFailedLoginAttempts debe ser mayor a 0.")
+                .Validate(s => s.LockoutMinutes > 0,
+                    "Security:Auth:LockoutMinutes debe ser mayor a 0.")
                 .ValidateOnStart();
 
             #endregion
