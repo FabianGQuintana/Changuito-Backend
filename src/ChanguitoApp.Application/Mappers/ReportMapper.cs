@@ -1,7 +1,7 @@
+using System.Linq.Expressions;
 using ChanguitoApp.Application.DTOs.Report;
 using ChanguitoApp.Domain.Entities;
 using ChanguitoApp.Domain.Enums;
-using System.Linq.Expressions;
 
 namespace ChanguitoApp.Application.Mappers
 {
@@ -12,7 +12,7 @@ namespace ChanguitoApp.Application.Mappers
     {
         /// <summary>
         /// Proyección usable con <c>.Select(ReportMapper.ToDtoExpression)</c> en listados:
-        /// resuelve UserName y el valor actual del precio sin Includes.
+        /// resuelve UserName, valor actual, producto, comercio y datos de resolución sin Includes manuales.
         /// </summary>
         public static readonly Expression<Func<Report, ReportResponseDto>> ToDtoExpression =
             r => new ReportResponseDto
@@ -25,6 +25,15 @@ namespace ChanguitoApp.Application.Mappers
                 UserName = r.User == null ? (string?)null : r.User.Name,
                 PriceId = r.PriceId,
                 CurrentPriceValue = r.Price == null ? (decimal?)null : r.Price.Value,
+                ProductId = r.Price == null ? (Guid?)null : r.Price.ProductId,
+                ProductName = r.Price == null || r.Price.Product == null ? (string?)null : r.Price.Product.Name,
+                RetailId = r.Price == null ? (Guid?)null : r.Price.RetailId,
+                RetailName = r.Price == null || r.Price.Retail == null ? (string?)null : r.Price.Retail.Name,
+                ResolvedAtUtc = r.ResolvedAtUtc,
+                ResolvedByUserId = r.ResolvedByUserId,
+                ResolvedByUserName = r.ResolvedByUser == null ? (string?)null : r.ResolvedByUser.Name,
+                ResolutionNote = r.ResolutionNote,
+                GeneratedPriceId = r.GeneratedPriceId,
                 CreatedAt = r.CreatedAt,
                 LastModifiedAt = r.LastModifiedAt
             };
@@ -44,6 +53,15 @@ namespace ChanguitoApp.Application.Mappers
                 UserName = entity.User?.Name,
                 PriceId = entity.PriceId,
                 CurrentPriceValue = entity.Price?.Value,
+                ProductId = entity.Price?.ProductId,
+                ProductName = entity.Price?.Product?.Name,
+                RetailId = entity.Price?.RetailId,
+                RetailName = entity.Price?.Retail?.Name,
+                ResolvedAtUtc = entity.ResolvedAtUtc,
+                ResolvedByUserId = entity.ResolvedByUserId,
+                ResolvedByUserName = entity.ResolvedByUser?.Name,
+                ResolutionNote = entity.ResolutionNote,
+                GeneratedPriceId = entity.GeneratedPriceId,
                 CreatedAt = entity.CreatedAt,
                 LastModifiedAt = entity.LastModifiedAt
             };
@@ -86,6 +104,10 @@ namespace ChanguitoApp.Application.Mappers
 
             entity.Status = dto.Status;
             entity.Description = dto.Description;
+            if (dto.ResolutionNote is not null)
+            {
+                entity.ResolutionNote = dto.ResolutionNote;
+            }
         }
     }
 }

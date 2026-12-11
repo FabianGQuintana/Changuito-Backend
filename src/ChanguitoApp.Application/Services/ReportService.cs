@@ -5,31 +5,40 @@ using ChanguitoApp.Application.Interfaces;
 using ChanguitoApp.Application.Interfaces.Security;
 using ChanguitoApp.Application.Interfaces.Services;
 using ChanguitoApp.Application.Mappers;
+using ChanguitoApp.Domain.Entities;
+using ChanguitoApp.Domain.Enums;
 using FluentValidation;
+using AppValidationException = ChanguitoApp.Application.Common.Exceptions.ValidationException;
 
 namespace ChanguitoApp.Application.Services
 {
     /// <summary>
     /// Reportes de precios. El usuario crea reportes (siempre Pending) y solo Admin
-    /// puede resolverlos (aprobar o rechazar).
+    /// puede resolverlos (aprobar o rechazar). Al aprobar, se inserta un nuevo Price
+    /// en el historial dentro de la misma transacción (RF-28, RF-35).
     /// </summary>
     public class ReportService : IReportService
     {
+        public const string AcceptedSuggestionSource = "AcceptedSuggestion";
+
         private readonly IUnitOfWork _unitOfWork;
         private readonly IValidator<CreateReportDto> _createValidator;
         private readonly IValidator<UpdateReportDto> _updateValidator;
         private readonly ICurrentUserService _currentUser;
+        private readonly TimeProvider _timeProvider;
 
         public ReportService(
             IUnitOfWork unitOfWork,
             IValidator<CreateReportDto> createValidator,
             IValidator<UpdateReportDto> updateValidator,
-            ICurrentUserService currentUser)
+            ICurrentUserService currentUser,
+            TimeProvider timeProvider)
         {
             _unitOfWork = unitOfWork;
             _createValidator = createValidator;
             _updateValidator = updateValidator;
             _currentUser = currentUser;
+            _timeProvider = timeProvider;
         }
 
         public async Task<ReportResponseDto> GetByIdAsync(Guid id, CancellationToken ct = default)
@@ -56,6 +65,39 @@ namespace ChanguitoApp.Application.Services
             return mine.ToDtoList();
         }
 
+        public async Task<List<ReportResponseDto>> GetPendingAsync(CancellationToken ct = default)
+        {
+            _currentUser.EnsureAdmin();
+
+            var pending = await _unitOfWork.Reports.GetByStatusAsync(StatusReport.Pending, ct);
+            return pending.ToDtoList();
+        }
+
+        public async Task<List<ReportResponseDto>> GetHistoryAsync(
+            StatusReport? status = null,
+            CancellationToken ct = default)
+        {
+            _currentUser.EnsureAdmin();
+
+            if (status.HasValue)
+            {
+                if (!Enum.IsDefined(status.Value))
+                {
+                    throw new AppValidationException("status", "El estado del reporte no es válido.");
+                }
+
+                if (status.Value == StatusReport.Pending)
+                {
+                    throw new AppValidationException(
+                        "status",
+                        "Para consultar reportes pendientes utilice el endpoint /api/reports/pending.");
+                }
+            }
+
+            var history = await _unitOfWork.Reports.GetResolutionHistoryAsync(status, ct);
+            return history.ToDtoList();
+        }
+
         public async Task<ReportResponseDto> CreateAsync(CreateReportDto dto, CancellationToken ct = default)
         {
             var userId = _currentUser.EnsureAuthenticated();
@@ -76,15 +118,61 @@ namespace ChanguitoApp.Application.Services
 
         public async Task<ReportResponseDto> UpdateAsync(Guid id, UpdateReportDto dto, CancellationToken ct = default)
         {
-            _currentUser.EnsureAdmin();
+            var adminId = _currentUser.EnsureAdmin();
             await _updateValidator.ValidateRequestAsync(dto, ct);
 
             var report = await _unitOfWork.Reports.GetByIdWithDetailsAsync(id, ct)
                 ?? throw NotFoundException.For("Reporte", id);
 
-            report.ApplyUpdate(dto);
-            _unitOfWork.Reports.Update(report);
-            await _unitOfWork.SaveAsync(ct);
+            if (!report.IsPending)
+            {
+                throw new ConflictException($"El reporte ya fue resuelto con estado '{report.Status}'.");
+            }
+
+            var utcNow = _timeProvider.GetUtcNow().UtcDateTime;
+            var resolutionNote = !string.IsNullOrWhiteSpace(dto.ResolutionNote)
+                ? dto.ResolutionNote.Trim()
+                : dto.Description?.Trim();
+
+            await _unitOfWork.BeginTransactionAsync(ct);
+            try
+            {
+                Guid? generatedPriceId = null;
+
+                if (dto.Status == StatusReport.Aprove)
+                {
+                    if (report.Price is null)
+                    {
+                        throw new NotFoundException("El precio reportado ya no existe.");
+                    }
+
+                    // RF-28 / RF-35: al aprobar un reporte se inserta un nuevo Price inmutable en el historial.
+                    var newPrice = new Price
+                    {
+                        Value = report.NewValue,
+                        Source = AcceptedSuggestionSource,
+                        Quantity = report.Price.Quantity,
+                        RetailId = report.Price.RetailId,
+                        ProductId = report.Price.ProductId,
+                        CreatedBy = adminId.ToString()
+                    };
+
+                    await _unitOfWork.Prices.AddAsync(newPrice, ct);
+                    generatedPriceId = newPrice.Id;
+                    report.GeneratedPrice = newPrice;
+                }
+
+                report.Resolve(dto.Status, adminId, utcNow, resolutionNote, generatedPriceId);
+                report.MarkAsModified(adminId.ToString());
+                _unitOfWork.Reports.Update(report);
+
+                await _unitOfWork.CommitTransactionAsync(ct);
+            }
+            catch
+            {
+                await _unitOfWork.RollbackTransactionAsync(ct);
+                throw;
+            }
 
             return report.ToDto();
         }
