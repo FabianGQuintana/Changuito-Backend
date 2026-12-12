@@ -26,10 +26,22 @@ namespace ChanguitoApp.UnitTests.Comparison
         private readonly Retail _barato = new() { Name = "Súper Barato", Zone = "Corrientes" };
         private readonly Retail _completo = new() { Name = "Súper Completo", Zone = "Corrientes", Chain = "Carrefour" };
 
+        private readonly Price _baratoYerba;
+        private readonly Price _baratoAzucar;
+        private readonly Price _completoYerba;
+        private readonly Price _completoAzucar;
+        private readonly Price _completoLeche;
+
         private HashSet<(Guid, Guid)> _discontinued = new();
 
         public ComparisonServiceTests()
         {
+            _baratoYerba = NewPrice(_barato, _yerba, 2000m);
+            _baratoAzucar = NewPrice(_barato, _azucar, 900m);
+            _completoYerba = NewPrice(_completo, _yerba, 2500m);
+            _completoAzucar = NewPrice(_completo, _azucar, 1000m);
+            _completoLeche = NewPrice(_completo, _leche, 1200m);
+
             _unitOfWork.SetupGet(u => u.Products).Returns(_products.Object);
             _unitOfWork.SetupGet(u => u.Prices).Returns(_prices.Object);
             _unitOfWork.SetupGet(u => u.RetailProducts).Returns(_retailProducts.Object);
@@ -44,13 +56,11 @@ namespace ChanguitoApp.UnitTests.Comparison
             _prices.Setup(p => p.GetLatestByProductsAsync(It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(() => new[]
                 {
-                    // Barato: solo yerba y azúcar
-                    NewPrice(_barato, _yerba, 2000m),
-                    NewPrice(_barato, _azucar, 900m),
-                    // Completo: los tres, más caro
-                    NewPrice(_completo, _yerba, 2500m),
-                    NewPrice(_completo, _azucar, 1000m),
-                    NewPrice(_completo, _leche, 1200m),
+                    _baratoYerba,
+                    _baratoAzucar,
+                    _completoYerba,
+                    _completoAzucar,
+                    _completoLeche,
                 });
 
             _retailProducts.Setup(r => r.GetDiscontinuedPairsAsync(It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
@@ -140,10 +150,14 @@ namespace ChanguitoApp.UnitTests.Comparison
 
             var completo = result.Retails.Single(r => r.RetailId == _completo.Id);
             var yerbaItem = completo.Items.Single(i => i.ProductId == _yerba.Id);
-            Assert.Equal(_completo.Id, yerbaItem.PriceId);
+            Assert.Equal(_completoYerba.Id, yerbaItem.PriceId);
 
             var azucarItem = completo.Items.Single(i => i.ProductId == _azucar.Id);
-            Assert.Equal(_completo.Id, azucarItem.PriceId);
+            Assert.Equal(_completoAzucar.Id, azucarItem.PriceId);
+
+            var barato = result.Retails.Single(r => r.RetailId == _barato.Id);
+            var baratoYerba = barato.Items.Single(i => i.ProductId == _yerba.Id);
+            Assert.Equal(_baratoYerba.Id, baratoYerba.PriceId);
         }
 
         [Fact]

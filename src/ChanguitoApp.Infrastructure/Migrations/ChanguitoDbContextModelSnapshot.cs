@@ -491,7 +491,10 @@ namespace ChanguitoApp.Infrastructure.Migrations
 
                     b.HasIndex("Status");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId", "PriceId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Reports_UserId_PriceId_Pending")
+                        .HasFilter("\"Status\" = 'Pending' AND \"DeletedAt\" IS NULL");
 
                     b.ToTable("Reports", (string)null);
                 });

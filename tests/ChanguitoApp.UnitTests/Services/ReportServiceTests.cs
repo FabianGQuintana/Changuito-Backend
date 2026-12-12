@@ -197,6 +197,143 @@ namespace ChanguitoApp.UnitTests.Services
             Assert.Equal(resolved.GeneratedPriceId, result[0].GeneratedPriceId);
         }
 
+        [Fact]
+        public async Task Create_ConDatosValidos_CreaReportePendiente()
+        {
+            var userId = Guid.NewGuid();
+            _currentUser.SetupGet(c => c.IsAuthenticated).Returns(true);
+            _currentUser.SetupGet(c => c.UserId).Returns(userId);
+            _currentUser.Setup(c => c.IsInRole(nameof(UserRole.Admin))).Returns(false);
+
+            var price = new Price
+            {
+                Id = Guid.NewGuid(),
+                Value = 1500m,
+                Source = "SEPA",
+                Quantity = "1 L",
+                ProductId = Guid.NewGuid(),
+                RetailId = Guid.NewGuid()
+            };
+
+            _prices.Setup(p => p.GetByIdAsync(price.Id, It.IsAny<CancellationToken>())).ReturnsAsync(price);
+            _reports.Setup(r => r.ExistsAsync(It.IsAny<System.Linq.Expressions.Expression<Func<Report, bool>>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(false);
+            _reports.Setup(r => r.AddAsync(It.IsAny<Report>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((Report r, CancellationToken _) => r);
+
+            var dto = new CreateReportDto { PriceId = price.Id, NewValue = 1350m, Description = "Precio menor" };
+            var result = await _sut.CreateAsync(dto);
+
+            Assert.Equal(StatusReport.Pending, result.Status);
+            Assert.Equal(userId, result.UserId);
+            Assert.Equal(price.Id, result.PriceId);
+            Assert.Equal(1350m, result.NewValue);
+            _reports.Verify(r => r.AddAsync(It.IsAny<Report>(), It.IsAny<CancellationToken>()), Times.Once);
+            _unitOfWork.Verify(u => u.SaveAsync(It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task Create_CuandoYaExistePendienteParaMismoUsuarioYPrecio_LanzaConflict()
+        {
+            var userId = Guid.NewGuid();
+            _currentUser.SetupGet(c => c.IsAuthenticated).Returns(true);
+            _currentUser.SetupGet(c => c.UserId).Returns(userId);
+            _currentUser.Setup(c => c.IsInRole(nameof(UserRole.Admin))).Returns(false);
+
+            var price = new Price { Id = Guid.NewGuid(), Value = 1500m, Source = "SEPA", Quantity = "1 L", ProductId = Guid.NewGuid(), RetailId = Guid.NewGuid() };
+            _prices.Setup(p => p.GetByIdAsync(price.Id, It.IsAny<CancellationToken>())).ReturnsAsync(price);
+            _reports.Setup(r => r.ExistsAsync(It.IsAny<System.Linq.Expressions.Expression<Func<Report, bool>>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(true);
+
+            var dto = new CreateReportDto { PriceId = price.Id, NewValue = 1200m };
+
+            var ex = await Assert.ThrowsAsync<ConflictException>(() => _sut.CreateAsync(dto));
+            Assert.Contains("Pendiente", ex.Message);
+            _reports.Verify(r => r.AddAsync(It.IsAny<Report>(), It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task Create_OtroUsuarioPuedeReportarMismoPrecio()
+        {
+            var userId = Guid.NewGuid();
+            _currentUser.SetupGet(c => c.IsAuthenticated).Returns(true);
+            _currentUser.SetupGet(c => c.UserId).Returns(userId);
+            _currentUser.Setup(c => c.IsInRole(nameof(UserRole.Admin))).Returns(false);
+
+            var price = new Price { Id = Guid.NewGuid(), Value = 1500m, Source = "SEPA", Quantity = "1 L", ProductId = Guid.NewGuid(), RetailId = Guid.NewGuid() };
+            _prices.Setup(p => p.GetByIdAsync(price.Id, It.IsAny<CancellationToken>())).ReturnsAsync(price);
+            // No existe pendiente para ESTE usuario (la consulta ya filtra por userId+priceId+pending)
+            _reports.Setup(r => r.ExistsAsync(It.IsAny<System.Linq.Expressions.Expression<Func<Report, bool>>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(false);
+            _reports.Setup(r => r.AddAsync(It.IsAny<Report>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((Report r, CancellationToken _) => r);
+
+            var dto = new CreateReportDto { PriceId = price.Id, NewValue = 1100m };
+            var result = await _sut.CreateAsync(dto);
+
+            Assert.Equal(userId, result.UserId);
+            Assert.Equal(price.Id, result.PriceId);
+        }
+
+        [Fact]
+        public async Task Create_TrasReporteResuelto_UsuarioPuedeReportarDeNuevo()
+        {
+            var userId = Guid.NewGuid();
+            _currentUser.SetupGet(c => c.IsAuthenticated).Returns(true);
+            _currentUser.SetupGet(c => c.UserId).Returns(userId);
+            _currentUser.Setup(c => c.IsInRole(nameof(UserRole.Admin))).Returns(false);
+
+            var price = new Price { Id = Guid.NewGuid(), Value = 1500m, Source = "SEPA", Quantity = "1 L", ProductId = Guid.NewGuid(), RetailId = Guid.NewGuid() };
+            _prices.Setup(p => p.GetByIdAsync(price.Id, It.IsAny<CancellationToken>())).ReturnsAsync(price);
+            // El reporte anterior ya fue resuelto, por eso no hay pendiente
+            _reports.Setup(r => r.ExistsAsync(It.IsAny<System.Linq.Expressions.Expression<Func<Report, bool>>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(false);
+            _reports.Setup(r => r.AddAsync(It.IsAny<Report>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((Report r, CancellationToken _) => r);
+
+            var dto = new CreateReportDto { PriceId = price.Id, NewValue = 999m };
+            var result = await _sut.CreateAsync(dto);
+
+            Assert.Equal(StatusReport.Pending, result.Status);
+            _reports.Verify(r => r.AddAsync(It.IsAny<Report>(), It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task GetAllAsync_UsuarioNormal_SoloVeLosSuyos()
+        {
+            var userId = Guid.NewGuid();
+            _currentUser.SetupGet(c => c.IsAuthenticated).Returns(true);
+            _currentUser.SetupGet(c => c.UserId).Returns(userId);
+            _currentUser.Setup(c => c.IsInRole(nameof(UserRole.Admin))).Returns(false);
+
+            var mine = BuildPendingReport();
+            mine.UserId = userId;
+            _reports.Setup(r => r.GetByUserAsync(userId, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new List<Report> { mine });
+
+            var result = await _sut.GetAllAsync();
+
+            Assert.Single(result);
+            Assert.Equal(mine.Id, result[0].Id);
+            _reports.Verify(r => r.GetAllAsync(It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task GetAllAsync_AdminVeTodosYFiltraPorEstado()
+        {
+            SetupAdmin();
+            var approved = BuildPendingReport();
+            approved.Status = StatusReport.Aprove;
+            _reports.Setup(r => r.GetByStatusAsync(StatusReport.Aprove, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new List<Report> { approved });
+
+            var result = await _sut.GetAllAsync(status: StatusReport.Aprove);
+
+            Assert.Single(result);
+            Assert.Equal(StatusReport.Aprove, result[0].Status);
+            _reports.Verify(r => r.GetByStatusAsync(StatusReport.Aprove, It.IsAny<CancellationToken>()), Times.Once);
+        }
+
         private Guid SetupAdmin()
         {
             var adminId = Guid.NewGuid();
