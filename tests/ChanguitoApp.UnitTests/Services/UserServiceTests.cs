@@ -33,6 +33,7 @@ namespace ChanguitoApp.UnitTests.Services
                 _unitOfWork.Object,
                 new CreateUserDtoValidator(),
                 _updateValidator.Object,
+                new UpdateUserRoleDtoValidator(),
                 _passwordHasher.Object,
                 _currentUser.Object);
         }
@@ -130,6 +131,116 @@ namespace ChanguitoApp.UnitTests.Services
             }));
         }
 
+        [Fact]
+        public async Task UpdateRole_UsuarioInexistente_LanzaNotFound()
+        {
+            Authenticate(asAdmin: true);
+            _users.Setup(u => u.GetByIdWithRoleAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((User?)null);
+
+            await Assert.ThrowsAsync<NotFoundException>(() => _sut.UpdateRoleAsync(Guid.NewGuid(), new UpdateUserRoleDto { Role = UserRole.Admin }));
+        }
+
+        [Fact]
+        public async Task UpdateRole_RolInexistente_LanzaNotFound()
+        {
+            Authenticate(asAdmin: true);
+            var userRole = new Role { Id = Guid.NewGuid(), NameRol = UserRole.User };
+            var user = new User { Id = Guid.NewGuid(), Name = "Ana", LastName = "Perez", Email = "ana@example.com", PasswordHash = "hash", RoleId = userRole.Id, Role = userRole };
+            _users.Setup(u => u.GetByIdWithRoleAsync(user.Id, It.IsAny<CancellationToken>())).ReturnsAsync(user);
+            _roles.Setup(r => r.GetByNameAsync(UserRole.Admin, It.IsAny<CancellationToken>())).ReturnsAsync((Role?)null);
+
+            await Assert.ThrowsAsync<NotFoundException>(() => _sut.UpdateRoleAsync(user.Id, new UpdateUserRoleDto { Role = UserRole.Admin }));
+        }
+
+        [Fact]
+        public async Task UpdateRole_AdminNoPuedeQuitarseSuPropioRol_LanzaConflict()
+        {
+            Authenticate(asAdmin: true);
+            var adminRole = new Role { Id = Guid.NewGuid(), NameRol = UserRole.Admin };
+            var userRole = new Role { Id = Guid.NewGuid(), NameRol = UserRole.User };
+            var adminUser = new User
+            {
+                Id = CurrentUserId,
+                Name = "Admin",
+                LastName = "Root",
+                Email = "admin@example.com",
+                PasswordHash = "hash",
+                RoleId = adminRole.Id,
+                Role = adminRole
+            };
+
+            _users.Setup(u => u.GetByIdWithRoleAsync(adminUser.Id, It.IsAny<CancellationToken>())).ReturnsAsync(adminUser);
+            _roles.Setup(r => r.GetByNameAsync(UserRole.User, It.IsAny<CancellationToken>())).ReturnsAsync(userRole);
+
+            var ex = await Assert.ThrowsAsync<ConflictException>(() => _sut.UpdateRoleAsync(adminUser.Id, new UpdateUserRoleDto { Role = UserRole.User }));
+            Assert.Contains("propio rol", ex.Message);
+            _unitOfWork.Verify(u => u.SaveAsync(It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task UpdateRole_NoSePuedeDejarSistemaSinAdmins_LanzaConflict()
+        {
+            Authenticate(asAdmin: true);
+            var adminRole = new Role { Id = Guid.NewGuid(), NameRol = UserRole.Admin };
+            var userRole = new Role { Id = Guid.NewGuid(), NameRol = UserRole.User };
+            var targetAdmin = new User
+            {
+                Id = Guid.NewGuid(),
+                Name = "Otro",
+                LastName = "Admin",
+                Email = "otro@example.com",
+                PasswordHash = "hash",
+                RoleId = adminRole.Id,
+                Role = adminRole
+            };
+
+            _users.Setup(u => u.GetByIdWithRoleAsync(targetAdmin.Id, It.IsAny<CancellationToken>())).ReturnsAsync(targetAdmin);
+            _roles.Setup(r => r.GetByNameAsync(UserRole.User, It.IsAny<CancellationToken>())).ReturnsAsync(userRole);
+            _roles.Setup(r => r.GetByNameAsync(UserRole.Admin, It.IsAny<CancellationToken>())).ReturnsAsync(adminRole);
+            _users.Setup(u => u.FindAsync(It.IsAny<System.Linq.Expressions.Expression<Func<User, bool>>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new List<User> { targetAdmin });
+
+            var ex = await Assert.ThrowsAsync<ConflictException>(() => _sut.UpdateRoleAsync(targetAdmin.Id, new UpdateUserRoleDto { Role = UserRole.User }));
+            Assert.Contains("sin administradores", ex.Message);
+            _unitOfWork.Verify(u => u.SaveAsync(It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task UpdateRole_AdminPuedeCambiarRolDeOtroUsuario()
+        {
+            Authenticate(asAdmin: true);
+            var adminRole = new Role { Id = Guid.NewGuid(), NameRol = UserRole.Admin };
+            var userRole = new Role { Id = Guid.NewGuid(), NameRol = UserRole.User };
+            var target = new User
+            {
+                Id = Guid.NewGuid(),
+                Name = "Ana",
+                LastName = "Perez",
+                Email = "ana@example.com",
+                PasswordHash = "hash",
+                RoleId = userRole.Id,
+                Role = userRole
+            };
+
+            _users.Setup(u => u.GetByIdWithRoleAsync(target.Id, It.IsAny<CancellationToken>())).ReturnsAsync(target);
+            _roles.Setup(r => r.GetByNameAsync(UserRole.Admin, It.IsAny<CancellationToken>())).ReturnsAsync(adminRole);
+
+            var result = await _sut.UpdateRoleAsync(target.Id, new UpdateUserRoleDto { Role = UserRole.Admin });
+
+            Assert.Equal(adminRole.Id, result.RoleId);
+            Assert.Equal("Admin", result.RoleName);
+            _users.Verify(u => u.Update(target), Times.Once);
+            _unitOfWork.Verify(u => u.SaveAsync(It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task UpdateRole_SinSerAdmin_LanzaForbidden()
+        {
+            Authenticate(asAdmin: false);
+
+            await Assert.ThrowsAsync<ForbiddenException>(() => _sut.UpdateRoleAsync(Guid.NewGuid(), new UpdateUserRoleDto { Role = UserRole.User }));
+        }
         private void Authenticate(bool asAdmin)
         {
             _currentUser.SetupGet(c => c.IsAuthenticated).Returns(true);
