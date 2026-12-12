@@ -22,14 +22,17 @@ namespace ChanguitoApp.API.Controllers
             _service = service;
         }
 
-        /// <summary>Lista todos los productos activos.</summary>
+        /// <summary>Lista los productos activos, con filtros opcionales.</summary>
+        /// <param name="query">Filtros: texto en el nombre (o EAN exacto), marca, categoría o solo sin categorizar.</param>
         /// <param name="ct">Token de cancelación.</param>
         /// <response code="200">Productos encontrados.</response>
         [HttpGet]
         [AllowAnonymous]
         [ProducesResponseType(typeof(List<ProductResponseDto>), StatusCodes.Status200OK)]
-        public async Task<ActionResult<List<ProductResponseDto>>> GetAll(CancellationToken ct = default)
-            => Ok(await _service.GetAllAsync(ct));
+        public async Task<ActionResult<List<ProductResponseDto>>> GetAll(
+            [FromQuery] ProductQueryDto? query = null,
+            CancellationToken ct = default)
+            => Ok(await _service.GetAllAsync(query ?? new ProductQueryDto(), ct));
 
         /// <summary>Obtiene un producto por su identificador.</summary>
         /// <param name="id">Identificador del producto.</param>
@@ -91,6 +94,45 @@ namespace ChanguitoApp.API.Controllers
             [FromBody] UpdateProductDto dto,
             CancellationToken ct = default)
             => Ok(await _service.UpdateAsync(id, dto, ct));
+
+        /// <summary>Cambia la categoría de muchos productos a la vez (por Ids y/o filtro). Solo Admin.</summary>
+        /// <param name="dto">Categoría destino, criterios y si es una simulación (DryRun).</param>
+        /// <param name="ct">Token de cancelación.</param>
+        /// <response code="200">Resultado con la cantidad de productos que coinciden y los actualizados.</response>
+        /// <response code="400">Datos inválidos o sin ningún criterio.</response>
+        /// <response code="401">El usuario no está autenticado.</response>
+        /// <response code="403">El usuario no tiene el rol Admin.</response>
+        /// <response code="404">La categoría destino no existe.</response>
+        [HttpPost("bulk-categorize")]
+        [Authorize(Policy = nameof(UserRole.Admin))]
+        [ProducesResponseType(typeof(BulkCategorizeResultDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<BulkCategorizeResultDto>> BulkCategorize(
+            [FromBody] BulkCategorizeProductsDto dto,
+            CancellationToken ct = default)
+            => Ok(await _service.BulkCategorizeAsync(dto, ct));
+
+        /// <summary>
+        /// Re-clasifica los productos que siguen en "Sin categorizar" con las reglas de
+        /// <c>Import:CategoryRules</c>. Solo Admin.
+        /// </summary>
+        /// <param name="dryRun">Si es true (por defecto) solo informa qué haría, sin modificar nada.</param>
+        /// <param name="ct">Token de cancelación.</param>
+        /// <response code="200">Resumen por categoría.</response>
+        /// <response code="401">El usuario no está autenticado.</response>
+        /// <response code="403">El usuario no tiene el rol Admin.</response>
+        [HttpPost("auto-categorize")]
+        [Authorize(Policy = nameof(UserRole.Admin))]
+        [ProducesResponseType(typeof(AutoCategorizeResultDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+        public async Task<ActionResult<AutoCategorizeResultDto>> AutoCategorize(
+            [FromQuery] bool dryRun = true,
+            CancellationToken ct = default)
+            => Ok(await _service.AutoCategorizeAsync(dryRun, ct));
 
         /// <summary>Elimina lógicamente un producto. Solo Admin.</summary>
         /// <param name="id">Identificador del producto.</param>

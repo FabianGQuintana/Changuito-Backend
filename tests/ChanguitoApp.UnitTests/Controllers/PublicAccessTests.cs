@@ -41,6 +41,8 @@ namespace ChanguitoApp.UnitTests.Controllers
         {
             { typeof(RetailsController), nameof(RetailsController.Create) },
             { typeof(ProductsController), nameof(ProductsController.Create) },
+            { typeof(ProductsController), nameof(ProductsController.BulkCategorize) },
+            { typeof(ProductsController), nameof(ProductsController.AutoCategorize) },
             { typeof(PricesController), nameof(PricesController.Create) },
             { typeof(ImportsController), nameof(ImportsController.Run) },
             { typeof(ImportsController), nameof(ImportsController.GetRuns) },

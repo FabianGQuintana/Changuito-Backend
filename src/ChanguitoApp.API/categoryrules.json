@@ -1,0 +1,543 @@
+{
+  "Import": {
+    "AutoCategorizeAfterImport": true,
+    "BrandInference": {
+      "Enabled": true,
+      "MinProducts": 4,
+      "MinShare": 0.8
+    },
+    "WordInference": {
+      "Enabled": true,
+      "MinOccurrences": 8,
+      "MinShare": 0.9
+    },
+    "CategoryRules": [
+      {
+        "CategoryName": "Perfumería e Higiene",
+        "Keywords": [
+          "toalla fem", "toallas fem", "body splash", "body lotion", "body milk", "body mist", "toalla femenina",
+          "toallas femeninas", "toallita femenina", "toallitas femeninas"
+        ],
+        "Brands": []
+      },
+      {
+        "CategoryName": "Panificados y Galletitas",
+        "Keywords": [
+          "pan molde", "pan de molde", "media tarde", "media luna", "medias lunas"
+        ],
+        "Brands": []
+      },
+      {
+        "CategoryName": "Infusiones y Desayuno",
+        "Keywords": [
+          "chocolate para taza", "chocolate p taza"
+        ],
+        "Brands": []
+      },
+      {
+        "CategoryName": "Almacén",
+        "Keywords": [
+          "mug cake", "sopa", "sopas", "sal fina", "sal gruesa", "sal entrefina", "sal parrillera", "sal marina",
+          "sal light"
+        ],
+        "Brands": []
+      },
+      {
+        "CategoryName": "Mascotas",
+        "Keywords": [
+          "alimento para perro*", "alimento para gato*", "alimentos para gato*", "alimentos para perro*", "alimento perro*", "alimento gato*", "alimento balanceado",
+          "alimento humedo", "piedras sanitarias", "arena sanitaria", "mascota*", "pets", "comedero*", "bebedero*",
+          "rascador*", "collar para perro*", "correa para perro*", "hueso para perro*", "snack perro*", "snacks perro*",
+          "snack para perro*", "snacks para perro*", "snack perros", "alim perro", "alim gato", "pouch gato",
+          "gato adulto", "gatos adultos", "perro adulto", "perros adultos", "cachorro*", "dentastix", "arena para gato*",
+          "juguete para perro*", "juguete para gato*", "dog chow", "cat chow", "whiskas", "pedigree", "sabrositos",
+          "dogui", "gati"
+        ],
+        "Brands": [
+          "Purina", "Whiskas", "Pedigree", "Dog Chow", "Cat Chow", "Sabrositos", "Dogui", "Gati", "Raza", "Vitalcan",
+          "Dover Pets", "Pet Class", "Excellent", "Eukanuba", "Royal Canin", "Old Prince", "Pro Plan", "Agility",
+          "Dentastix", "Rodeo", "Felix", "Gaucho", "Vital Can", "Sieger", "Cat Selection", "Dog Selection", "Infinity"
+        ]
+      },
+      {
+        "CategoryName": "Bebés",
+        "Keywords": [
+          "panal*", "panales", "toallitas humedas", "mamadera*", "chupete*", "formula infantil", "oleo calcareo",
+          "babero*", "pañal*", "tetina*", "mordillo*"
+        ],
+        "Brands": [
+          "Pampers", "Huggies", "Babysec", "Estrella Baby", "Nutrilon", "Johnson Baby", "Johnsons Baby", "Soul Baby",
+          "Algabo", "Nuk", "Avent", "Baby Innovation", "Duffy", "Kiddy"
+        ]
+      },
+      {
+        "CategoryName": "Electro y Tecnologia",
+        "Keywords": [
+          "lampara*", "led", "leds", "foco*", "luces", "luz de noche", "tira de luces", "microled", "pila", "pilas",
+          "bateria", "baterias", "cargador*", "cable*", "auricular*", "parlante*", "celular*", "smartphone",
+          "smartwatch", "smart tv", "televisor*", "tv", "monitor*", "mouse", "teclado*", "pendrive*", "memoria usb",
+          "tarjeta de memoria", "joystick", "consola*", "camara digital", "ventilador*", "vent", "turbo vent", "estufa*",
+          "caloventor*", "convector*", "aire acondicionado", "heladera*", "freezer", "lavarropa*", "secarropa*",
+          "microondas", "horno electrico", "anafe*", "cocina electrica", "licuadora*", "batidora*", "minipimer",
+          "procesadora*", "mixer", "tostadora*", "sandwichera*", "cafetera*", "pava electrica", "jarra electrica",
+          "plancha de ropa", "plancha a vapor", "plancha vapor", "secador de pelo", "secador de cabello", "secador pelo",
+          "planchita*", "buclera*", "afeitadora*", "cortadora de pelo", "cortapelo", "maquina de cortar", "depiladora*",
+          "aspiradora*", "linterna*", "alargue*", "zapatilla electrica", "adaptador*", "enchufe*", "termotanque*",
+          "calefactor*", "purificador*", "humidificador*", "balanza digital", "freidora*", "air fryer", "yogurtera",
+          "radio*", "reloj despertador", "velador*", "soldador*", "hervidor*", "exprimidor electrico"
+        ],
+        "Brands": [
+          "Philips", "Philco", "Samsung", "Liliana", "Atma", "Electrolux", "Bgh", "Noblex", "Axel", "Protalia",
+          "Smartlife", "Peabody", "Oster", "Black Decker", "Black+Decker", "Gama", "Whirlpool", "Drean", "Ken Brown",
+          "Yelmo", "Suzika", "Winco", "Iluminarte", "Candela", "Energizer", "Duracell", "Eveready", "Rayovac", "Xiaomi",
+          "Motorola", "Lg", "Sony", "Jbl", "Panasonic", "Daewoo", "Kanji", "Necnon", "Bkf", "Sica", "Ultracomb",
+          "Remington", "Wahl", "Dolce Gusto", "Nespresso", "Moulinex", "Tefal", "Indelplast", "Midea", "Hisense", "Tcl",
+          "Sansei", "Coradir", "Genius", "Logitech", "Noga", "Noganet", "Nisuta", "Kodak"
+        ]
+      },
+      {
+        "CategoryName": "Indumentaria",
+        "Keywords": [
+          "remera*", "rem", "pantalon*", "pant", "pantalones", "jogger*", "jean", "jeans", "short", "shorts", "bermuda*",
+          "buzo*", "campera*", "camp", "chaleco*", "camisa*", "camisaco*", "chomba*", "musculosa*", "musc", "vestido*",
+          "vest", "pollera*", "calza*", "leggin*", "pijama*", "pij", "camison*", "bata", "boxer*", "slip*", "culotte*",
+          "vedetina*", "bombacha*", "corpino*", "corp", "soutien", "sou", "top deportivo", "media", "medias", "soquete*",
+          "zoquete*", "soq", "traje de bano", "tdb", "malla*", "bikini*", "conjunto deportivo", "conj", "gorra*",
+          "gorro*", "bufanda*", "cuello polar", "guantes de lana", "sweater*", "sueter*", "cardigan*", "ojota*",
+          "sandalia*", "zapatilla*", "zapato*", "bota", "botas", "botineta*", "pantufla*", "crocs", "alpargata*",
+          "chinela*", "mocasin*", "hav ojo", "hav", "body", "bodys", "enterito*", "osito de bebe", "ropa interior",
+          "camiseta*", "termica manga", "sudadera*", "chupin*", "capri", "babucha*", "rompeviento*", "piloto de lluvia",
+          "poncho*"
+        ],
+        "Brands": [
+          "Hg", "Hg Sport", "Havaianas", "Ipanema", "Aretha", "Cocot", "Om", "Mishka", "Everlast", "Light Blue",
+          "Topper", "Adidas", "Nike", "Puma", "Reebok", "Fila", "Kappa", "Umbro", "Lotto", "Diadora", "Dufour", "Eyelit",
+          "Elemento", "Lody", "Lupo", "Selu", "Peuque", "Marcela Koury", "Sweet Victorian", "Caro Cuore", "Jockey",
+          "Kevingston", "Wanama", "Grisino", "Mimo", "Cheeky", "Owoko", "Tex", "Ou", "Issue Moda", "Crocs", "Grendene",
+          "Rider", "Kildare", "Gummi", "Atomik", "Dragon", "Bubblegummers", "Payless"
+        ]
+      },
+      {
+        "CategoryName": "Libreria y Jugueteria",
+        "Keywords": [
+          "cuaderno*", "cuadernola*", "anotador*", "agenda*", "diario intimo", "lapiz", "lapices", "lapicera*",
+          "birome*", "boligrafo*", "marcador*", "resaltador*", "fibron*", "fibras de colores", "crayon*", "crayones",
+          "goma de borrar", "goma eva", "sacapuntas", "regla", "compas", "tijera escolar", "cartuchera*", "mochila*",
+          "carpeta*", "bibliorato*", "resma*", "papel glase", "papel afiche", "cartulina*", "block de dibujo",
+          "repuesto de hojas", "hojas rayadas", "hojas cuadriculadas", "plasticola", "adhesivo vinilico", "voligoma",
+          "corrector liquido", "tempera*", "acuarela*", "pincel*", "plastilina*", "masa para modelar", "porcelana fria",
+          "libro*", "libros", "cuento*", "colorear", "para colorear", "pinta y crea", "stickers", "sticker*",
+          "calcomania*", "tatuajes", "album*", "figuritas", "juguete*", "didactico*", "minecraft", "jugueteria", "muneca*", "muneco*", "bebote*",
+          "peluche*", "playset*", "play set", "puzzle*", "rompecabezas", "lego", "bloques", "juego de mesa",
+          "juegos de mesa", "ludo", "memotest", "juego domino", "domino de", "naipes", "cartas espanolas", "autito*",
+          "hot wheels", "pista", "pistas", "pista de", "camion*", "tractor*", "dinosaurio*", "figura*", "figuras",
+          "pelota*", "globo*", "globos", "pistola de agua", "inflable*", "pileta*", "piscina*", "flotador*",
+          "salvavidas", "burbujero*", "slime", "kinetic", "masa magica", "disfraz*", "careta*", "cotillon", "pinata*",
+          "vela de cumpleanos", "velas de cumpleanos", "bengala*", "serpentina*", "triciclo*", "monopatin*", "patineta*",
+          "rollers", "bicicleta*", "casco para", "pinypon", "barbie", "polly", "nenuco", "cry babies", "paw patrol",
+          "bluey", "spiderman", "toy story", "kitty", "mickey mouse", "hello kitty"
+        ],
+        "Brands": [
+          "Vertice", "Prh", "Guadal", "Tapimovil", "Ditoys", "Zuru", "Hasbro", "Lego", "Phi Phi Toys", "Duravit",
+          "Colorin", "Maped", "Bic", "Pelikan", "Faber Castell", "Mooving", "Ruibal", "Bel Gioco", "Burago", "Famosa",
+          "Mattel", "Rasti", "Playmobil", "Bestway", "Intex", "Cresko", "Rivadavia", "Gloria", "Exito", "Laprida",
+          "Filgo", "Simball", "Ezco", "Ledesma Escolar", "Staedtler", "Paper Mate", "Sharpie", "Giotto", "Boing",
+          "Kreker", "Toyco", "Antex", "Jugueteria", "Planeta", "Atlantida", "Sigmar", "El Ateneo", "Ivrea", "Ovnipress",
+          "Panini", "Balloon", "Globolandia", "Tiny", "Bipo", "Mishka Toys", "K78", "Party", "Cotillon"
+        ]
+      },
+      {
+        "CategoryName": "Ferreteria y Automotor",
+        "Keywords": [
+          "tornillo*", "tarugo*", "clavo*", "martillo*", "destornillador*", "pinza*", "alicate*", "llave inglesa",
+          "llave francesa", "juego de llaves", "llaves combinadas", "taladro*", "amoladora*", "sierra para",
+          "sierra caladora", "sierra circular", "hoja de sierra", "serrucho*", "lija*", "rodillo*", "pintura*",
+          "esmalte sintetico", "barniz*", "diluyente", "aguarras", "thinner", "masilla*", "enduido", "cinta aisladora",
+          "cinta de embalar", "cinta embalar", "cinta metrica", "metro plegable", "cinta de papel", "cinta papel",
+          "silicona en pomo", "sellador*", "pegamento*", "adhesivo instantaneo", "poxipol", "suprabond", "manguera*",
+          "regadera*", "pala de jardin", "rastrillo*", "tijera de podar", "podadora*", "bordeadora*",
+          "cortadora de cesped", "carretilla*", "escalera*", "candado*", "cerradura*", "bisagra*", "precinto*",
+          "tensor*", "cadena*", "soga*", "abrazadera*", "nivel de burbuja", "escuadra*", "trincheta*", "cutter*",
+          "caja de herramientas", "herramienta*", "set de puntas", "mecha*", "broca*", "disco de corte", "formon*",
+          "engrapadora", "corta fierro", "tubos", "tubo de luz", "cubre volante", "cubre vol", "cubre auto",
+          "funda asiento*", "funda para asiento*", "aromatizante para auto", "aromatizante auto", "aromat auto",
+          "para auto", "p auto", "limpiaparabrisas", "limpia parabrisas", "cera para auto", "shampoo para auto",
+          "aceite de motor", "aceite para motor", "lubricante para", "lubricante multiuso", "wd 40", "refrigerante",
+          "neumatico*", "cubierta de auto", "alfombra de auto", "alfombra para auto", "cubrealfombra*",
+          "agua desmineralizada", "liquido de frenos", "inflador*", "compresor*", "cable puente"
+        ],
+        "Brands": [
+          "Goodyear", "Iael", "Silver Shadow", "Lusqtoff", "Wabro", "Revigal", "Tacsa", "Klasse", "Stanley", "Truper",
+          "Gardeneer", "Bremen", "Black Bull", "Tolsen", "Dowen Pagio", "Sinteplast", "Alba", "Tersuave", "Plavicon",
+          "Bulnez", "Kroner", "Total Tools", "Ingco", "Barovo", "Fischer", "3M", "Poxipol", "Suprabond", "Doble A",
+          "Mamut", "Tramontina Pro", "Einhell", "Gamma", "Hamilton", "Bta", "Vonder"
+        ]
+      },
+      {
+        "CategoryName": "Perfumería e Higiene",
+        "Keywords": [
+          "shampoo", "sham", "champu", "acondicionador", "acond", "crema de enjuague", "bano de crema", "banio de crema",
+          "mascarilla*", "tratamiento capilar", "ampolla*", "keratina", "serum", "jabon de tocador", "jabon tocador",
+          "jabon cremoso", "jabon intimo", "jabon antibac", "jabon antibacterial", "jabon liquido para manos",
+          "jabon de glicerina", "deo", "desodorante", "antitranspirante", "pasta dental", "crema dental",
+          "cepillo dental", "cepillos dentales", "enjuague bucal", "hilo dental", "portacepillo*", "blanqueador dental",
+          "toalla femenina", "toallas femeninas", "toallita femenina", "toallitas femeninas", "protector diario",
+          "protectores diarios", "tampon*", "copa menstrual", "maquina de afeitar", "repuesto afeitar",
+          "espuma de afeitar", "gel de afeitar", "afeitar*", "afeita*", "after shave", "depilatori*", "cera depilatoria",
+          "banda depilatoria", "crema corporal", "crema facial", "crema de manos", "crema para manos",
+          "crema hidratante", "crema antiarrugas", "antiarruga*", "crema de peinar", "crema para peinar",
+          "crema para pies", "crema nivea", "crema hinds", "protector solar", "bronceador", "autobronceante",
+          "emulsion*", "locion*", "aceite corporal", "aceite para bebe", "vaselina", "algodon hidrofilo",
+          "discos de algodon", "hisopo*", "alcohol en gel", "alcohol etilico", "alcohol fino", "agua oxigenada", "talco",
+          "colonia", "perfume*", "body splash", "body lotion", "body milk", "body mist", "eau de", "tintura",
+          "coloracion*", "colorac", "color perm", "decolorante", "oxidante", "reflejo*", "matizador*", "gel capilar",
+          "gel fijador", "fijador*", "spray para el pelo", "laca", "maquillaje*", "labial*", "lab", "lipbalm",
+          "lip balm", "brillo labial", "base de maquillaje", "base fit", "corrector de ojeras", "corrector",
+          "delineador*", "sombra*", "rubor*", "iluminador", "polvo compacto", "polvo traslucido", "mascara de pestanas",
+          "pestan*", "rimel", "esmalte*", "quitaesmalte*", "removedor de esmalte", "lima de unas", "limas",
+          "unas postizas", "cortaunas", "alicate de unas", "pinza de depilar", "peine*", "cepillo de pelo",
+          "cepillo para el pelo", "cepillo alisador", "colines", "hebilla*", "invisibles", "elastico para pelo",
+          "gomitas para pelo", "vincha*", "broches para pelo", "panuelos descartables", "panuelos de papel", "panuelos",
+          "aposito*", "curita*", "gasas", "gasa esteril", "venda*", "preservativo*", "termometro*", "jeringa*",
+          "algodones", "protector mamario", "micelar", "agua micelar", "desmaquillante", "tonico facial",
+          "limpiador facial", "exfoliante*"
+        ],
+        "Brands": [
+          "Dove", "Rexona", "Axe", "Sedal", "Pantene", "Head & Shoulders", "Elvive", "Colgate", "Oral B", "Sensodyne",
+          "Nivea", "Always", "Kotex", "Ladysoft", "Nosotras", "Gillette", "Plusbelle", "Lux", "Palmolive", "Veritas",
+          "Dermaglos", "Maybelline", "Loreal", "L'Oreal", "L Oreal", "Garnier", "Fructis", "Nutrisse", "Excellence",
+          "Tresemme", "Issue", "Issue Ultra Brillo", "Capilatis", "Cher Beauty", "Wet N Wild", "La Roche Posay",
+          "Neutrogena", "Hinds", "Ponds", "Cicatricure", "Soul Care", "Koleston", "919", "Jactans", "Bagovit",
+          "Band Aid", "Eyelit Beauty", "Revlon", "Avon", "Natura", "Lancome", "Vichy", "Cerave", "Eucerin", "Biore",
+          "Clean & Clear", "Carefree", "Lady Speed Stick", "Speed Stick", "Old Spice", "Impulse", "Patricks",
+          "Pantene Pro V", "Suave", "Herbal Essences", "Dermo Vagisil", "Vagisil", "Prestobarba", "Bic Comfort",
+          "Schick", "Veet", "Depimiel", "Cofler Beauty", "Glow", "Samantha", "Dr Selby", "Isadora", "Maybe", "Valmy",
+          "Mila Marzi", "Revigal Beauty", "Jean Cartier", "Ciel", "Mujercitas", "L'eau Vive", "Leau Vive"
+        ]
+      },
+      {
+        "CategoryName": "Limpieza",
+        "Keywords": [
+          "lavandina*", "detergente*", "lavavajilla*", "jabon liquido", "jabon en polvo", "jabon blanco", "jabon ropa",
+          "jabon para la ropa", "jabon para ropa", "suavizante*", "quitamanchas", "apresto", "limpiador*", "limpiadores",
+          "limp", "limpia vidrios", "limpiavidrios", "vidrios", "pisos", "antigrasa", "desengrasante", "quitasarro",
+          "desinfectante*", "lustra*", "cera para pisos", "cera liquida", "desodorante de ambiente",
+          "desodorante ambiente", "desodorante para inodoro", "pastilla para inodoro", "pastillas para inodoro",
+          "bloque para inodoro", "gel para inodoro", "esponja*", "trapo*", "rejilla*", "pano*", "panos", "franela*",
+          "virulana", "lana de acero", "rollos de acero", "fibra esponja", "guante*", "escoba*", "escobillon*",
+          "escobilla*", "secador de piso", "secador", "pala", "balde*", "mopa*", "lampazo*", "plumero*",
+          "bolsa de residuo*", "bolsas de residuo*", "bolsa consorcio", "bolsas consorcio", "bolsa residuo*",
+          "insecticida*", "espiral*", "repelente*", "raticida*", "cebo", "cebos", "cucarachicida", "mata moscas",
+          "matamoscas", "quitamanchas", "destapacanerias", "destapador", "soda caustica", "acido muriatico", "broche*",
+          "tender*", "papel higienico", "p hig", "rollo de cocina", "rollos de cocina", "servilleta*", "fosforo*",
+          "encendedor*", "carbon", "pastilla de encendido"
+        ],
+        "Brands": [
+          "Ayudin", "Ala", "Skip", "Ariel", "Ace", "Cif", "Mr Musculo", "Poett", "Procenex", "Lysoform", "Raid", "Off",
+          "Magistral", "Vileda", "Elite", "Higienol", "Sussex", "Campanita", "Blem", "Vanish", "Vivere", "Comfort",
+          "Ecovita", "Virulana", "Glade", "Harpic", "Pato", "Odex", "Sapolio", "Vim", "Fuyi", "Baygon", "Mortein",
+          "Fuyi", "Querubin", "Felpita", "Mortimer", "Eco Planet", "Ecoplanet", "Bialcohol", "Dia Limpieza",
+          "Cachafaz Limpieza", "Tanax", "Final", "Fresh", "Igenix", "Mr Mix", "Bactria", "Brillex", "Selton", "Espadol",
+          "Agua Jane", "Make", "Dos Reinas", "Scott", "Fiesta", "Felpa"
+        ]
+      },
+      {
+        "CategoryName": "Hogar y Bazar",
+        "Keywords": [
+          "vaso*", "taza*", "tazon*", "mug", "jarro*", "jarra*", "plato*", "bowl*", "compotera*", "ensaladera*",
+          "fuente para", "fuente de vidrio", "fuente horno", "fuentes", "azucarera*", "panera*", "mantequera*",
+          "salero*", "aceitero*", "sarten*", "cacerola*", "olla*", "cazuela de barro", "bifera*", "asadera*",
+          "budinera*", "tartera*", "molde*", "fuente", "cuchillo*", "cuchilla*", "cubierto*", "tenedor*", "cuchara*",
+          "cucharita*", "cucharon*", "espumadera*", "espatula*", "pinza de cocina", "batidor manual", "rallador*",
+          "colador*", "pisapapa*", "abrelata*", "destapador de", "destapadores", "sacacorcho*", "tabla de picar",
+          "tabla picar", "tablas de picar", "mortero*", "termo", "termos", "termica", "termico", "botella termica",
+          "botella deportiva", "botella plastica", "botellita*", "cantimplora*", "vianda*", "tupper*", "lunchera*",
+          "hermetico*", "herm", "contenedor*", "organizador*", "canasto*", "cesto*", "cesta*", "canasta*",
+          "caja organizadora", "caja plastica", "caja de almacenamiento", "cajon*", "perchero*", "percha*", "perchas",
+          "gancho*", "almohada*", "almohadon*", "sabana*", "acolchado*", "acol", "cubrecama*", "frazada*", "manta*",
+          "edredon*", "toalla", "toallas", "toallon*", "juego de toallas", "repasador*", "mantel*", "individuales",
+          "individual de", "individual pvc", "camino de mesa", "servilletero*", "cortina*", "alfombra*", "felpudo*",
+          "silla*", "sillon*", "banqueta*", "banco plegable", "mesa plegable", "mesa ratona", "mesa de luz", "mesita*",
+          "mesa de jardin", "mesa jardin", "reposera*", "sombrilla*", "gazebo*", "estante*", "estanteria*", "rack*",
+          "gabinete*", "mueble*", "colchon*", "sommier*", "placard*", "zapatero*", "espejo*", "vela*", "velon*",
+          "candelabro*", "portavela*", "sahumerio*", "difusor*", "aromatizador*", "aromatizante*", "aromat",
+          "home spray", "hornillo*", "adorno*", "ad", "arbol de navidad", "arbolito*", "arbol", "pino", "navidad*",
+          "navideno*", "guirnalda*", "esfera*", "pesebre*", "maceta*", "macetero*", "florero*", "flores artificiales",
+          "planta artificial", "cuadro*", "portarretrato*", "reloj de pared", "reloj*", "cofre*", "alcancia*", "valija*",
+          "bolso*", "bolsa termica", "conservadora*", "cartera*", "billetera*", "paraguas", "porta", "portarrollo*",
+          "jabonera*", "dispenser*", "escurridor*", "secaplatos", "tacho*", "cesto de residuos", "papelera*",
+          "basurero*", "bombilla*", "mate de", "mate calabaza", "mate imperial", "set de mate", "set matero", "matero*",
+          "yerbera*", "pava", "pavas", "cafetera italiana", "cafetera de filtro", "tetera*", "hielera*", "cubetera*",
+          "film adherente", "papel aluminio", "papel manteca", "bolsa hermetica", "bolsas hermeticas", "parrilla",
+          "parrillas", "pinza parrillera", "brasero*", "fogonero*", "tabla asado", "tablas asado", "set asado",
+          "cuchillo asado", "copa", "copas", "copon*", "set", "juego de vajilla", "vajilla*", "cristaleria",
+          "pileta lavar", "colgante*", "felpa hogar", "cubre sillon", "funda almohada", "funda de almohada",
+          "funda nordica", "funda sillon", "protector de colchon"
+        ],
+        "Brands": [
+          "Tramontina", "Carol", "Rigolleau", "Durax", "Libbey", "Royal Leerdam", "Oxford", "Hudson", "Simonaggio",
+          "Colombraro", "Sanremo", "San Remo", "Tuky", "Bonte", "Star Company", "Silisur", "Hg Home", "Carrefour Home",
+          "Fary Home", "Aromanza", "Cool Gear", "Contigo", "Stanley Hogar", "Lumilagro", "Keep", "Waterdog", "Bormioli",
+          "Nadir", "Durex Vidrio", "Krea", "Mor", "Otero", "Sylcon", "Abathia", "Soldart", "Bialetti", "Ecko", "Volf",
+          "Marinex", "Pyrex", "Wassington", "Matri", "Bontus", "Nuestra Casa", "Tienda Hogar", "Casa Valente", "Fica",
+          "Trendy", "Rolopac", "Rocig", "Aston", "Botafogo", "Megaprice", "Iael Hogar", "Hogar"
+        ]
+      },
+      {
+        "CategoryName": "Congelados y Helados",
+        "Keywords": [
+          "helado*", "helada*", "paleta helada", "palito helado", "pote helado", "congelad*", "iqf", "hielo en cubitos",
+          "hielo", "bocaditos de", "bastones de muzzarella"
+        ],
+        "Brands": [
+          "Mccain", "Grido", "Freddo", "Frigor", "Torpedo", "Luchetti Congelados", "Frizzio", "Granja Iris", "Patitas"
+        ]
+      },
+      {
+        "CategoryName": "Almacén",
+        "Keywords": [
+          "raviol*", "sorrentino*", "fideo*", "tallarin*", "noodles", "ramen", "picadillo", "panzotti*", "panzerotti*",
+          "capelettini", "lucchettinis", "canelon*", "lasagna", "lasana", "noquis", "premezcla*", "harina*",
+          "pure de papa*", "pure instantaneo", "caldo*", "rebozador", "pan rallado"
+        ],
+        "Brands": []
+      },
+      {
+        "CategoryName": "Panificados y Galletitas",
+        "Keywords": [
+          "galletit*", "galleta*", "gall", "bizcocho*", "bizcochuelo*", "alfajor*", "oblea*", "budin*", "magdalena*",
+          "madalena*", "tostada*", "pan", "pan lactal", "vainillas"
+        ],
+        "Brands": []
+      },
+      {
+        "CategoryName": "Bebidas con Alcohol",
+        "Keywords": [
+          "cerveza*", "vino", "vinos", "malbec", "cabernet", "syrah", "merlot", "chardonnay", "torrontes", "bonarda",
+          "blend", "red blend", "tinto", "espumoso*", "fernet", "aperitivo", "vermouth", "vermut", "champagne",
+          "espumante", "sidra", "whisky", "whiskey", "vodka", "gin", "ron", "licor*", "gancia", "campari", "cynar",
+          "amargo obrero", "frizze", "dr lemon", "tequila", "pisco", "grappa", "cachaza", "aperol"
+        ],
+        "Brands": [
+          "Quilmes", "Brahma", "Stella Artois", "Heineken", "Patagonia", "Andes Origen", "Schneider", "Imperial",
+          "Corona", "Budweiser", "Fernet Branca", "Smirnoff", "Absolut", "Chandon", "Norton", "Trapiche", "Santa Julia",
+          "Toro", "La Linda", "Termidor", "Uvita", "Michel Torino", "Alamos", "Latitud 33", "Benjamin Nieto", "Cafayate",
+          "Estancia Mendoza", "Bodega", "Cordero Con Piel De Lobo", "Callia", "Dada", "Elementos", "Amstel", "Miller",
+          "Isenbeck", "Warsteiner", "Grolsch", "Branca", "Gancia", "Cinzano", "Campari", "Bols", "Sky", "Spirit"
+        ]
+      },
+      {
+        "CategoryName": "Bebidas sin Alcohol",
+        "Keywords": [
+          "gaseosa*", "agua", "soda", "jugo*", "nectar", "bebida isotonica", "isotonica", "energizante*", "terma",
+          "limonada", "naranjada", "pomelada", "amargo serrano", "tonica", "agua tonica"
+        ],
+        "Brands": [
+          "Coca Cola", "Pepsi", "Sprite", "Fanta", "7Up", "Seven Up", "Schweppes", "Paso de los Toros", "Mirinda",
+          "Manaos", "Cunnington", "Secco", "Villavicencio", "Villa del Sur", "Eco de los Andes", "Glaciar", "Bonaqua",
+          "Kin", "Aquarius", "Levite", "Cepita", "Baggio", "Ades", "Gatorade", "Powerade", "Speed", "Red Bull",
+          "Monster", "Tang", "Clight", "Rinde Dos", "Pura Frutta", "Cellier", "Valle", "Placer", "Talca", "Pritty",
+          "Sierra De Los Padres", "Nihuil"
+        ]
+      },
+      {
+        "CategoryName": "Lácteos",
+        "Keywords": [
+          "yogur*", "yoghurt*", "queso*", "ricota", "ricotta", "manteca*", "crema de leche", "postre lacteo",
+          "postrecito*", "flan"
+        ],
+        "Brands": []
+      },
+      {
+        "CategoryName": "Golosinas y Snacks",
+        "Keywords": [
+          "chocolate*", "bombon*", "caramelo*", "chicle*", "chupetin*", "turron*", "barra de cereal*", "barrita*",
+          "bar cer", "barra cereal", "papas fritas", "papa fri*", "papas fri*", "papa corte", "papas corte", "papa frita", "chizito*", "palitos salados", "nachos", "mani",
+          "pochoclo", "snack*", "tutuca*", "gomitas", "pastillas", "confites", "garrapiniada", "garrapinada", "mix",
+          "frutos secos", "frutas secas", "nuez", "nueces", "almendra*", "castana*", "pasas de uva", "girasol pelado",
+          "semillas de girasol", "obleas rellenas", "huevo de pascua", "huevo kinder", "kinder", "chocolatin*",
+          "gomita*", "malvavisco*", "barra de avena", "barra avena", "barra cereal", "masticable*", "pastillas de menta"
+        ],
+        "Brands": [
+          "Milka", "Cadbury", "Cofler", "Block", "Bon o Bon", "Mantecol", "Marroc", "Rocklets", "Sugus", "Mogul",
+          "Beldent", "Topline", "Lays", "Pringles", "Doritos", "Cheetos", "Pehuamar", "Krachitos", "Saladix", "Rex",
+          "Kesitas", "Felfort", "Aguila", "Georgalos", "Arcor Golosinas", "Billiken", "Fini", "Mielcitas", "Halls",
+          "Tic Tac", "Mentitas", "Ferrero", "Kinder", "Nestle Golosinas", "Beepure", "Gallo Snacks", "Quento", "Twistos",
+          "Mani King", "Natural Break", "Cereal Fort", "Felices Las Vacas"
+        ]
+      },
+      {
+        "CategoryName": "Infusiones y Desayuno",
+        "Keywords": [
+          "yerba*", "cafe*", "te", "te verde", "te negro", "mate cocido", "saquito*", "cacao", "chocolatada", "malta",
+          "capsula*", "capsulas", "cereal*", "copos", "copos de maiz", "avena", "granola", "muesli", "mermelada*",
+          "merm", "miel", "jalea", "dulce de batata", "dulce de membrillo", "dulce de frutas", "edulcorante*",
+          "endulzante*", "azucar*", "stevia", "sacarina"
+        ],
+        "Brands": [
+          "Playadito", "Taragui", "Rosamonte", "Amanda", "Cbse", "Mananita", "La Merced", "Cruz de Malta", "Union",
+          "Nobleza Gaucha", "Cachamate", "Nescafe", "Dolca", "La Virginia", "Cabrales", "Green Hills", "La Morenita",
+          "Arlistan", "Nesquik", "Chocolino", "Toddy", "Ledesma", "Chango", "Dominó", "Hileret", "Chuker", "Bc",
+          "Kelloggs", "Quaker", "Granix", "La Gioconda", "Arcor Mermeladas", "Emeth", "Hellmann's Te", "Taragüi",
+          "Romance", "Kurupi", "Aguantadora", "Pipore", "Mate Rojo", "Las Marias", "Sara", "Bonafide", "Tregar Cafe"
+        ]
+      },
+      {
+        "CategoryName": "Lácteos",
+        "Keywords": [
+          "leche*", "yogur*", "yoghurt*", "queso*", "q crema", "manteca*", "margarina*", "crema de leche",
+          "crema para batir", "crema batir", "crema original batir", "dulce de leche", "ddl", "ricota", "ricotta",
+          "postre lacteo", "postrecito*", "flan", "casancrem", "mendicrim", "finlandia", "muzzarella", "mozzarella",
+          "provoleta", "reggianito", "sardo", "cremoso", "tybo", "port salut", "barra de queso"
+        ],
+        "Brands": [
+          "La Serenisima", "Sancor", "Ilolay", "Tregar", "Milkaut", "La Paulina", "Veronica", "Tonadita", "Dánica",
+          "Danica", "Danonino", "Activia", "Ser", "Yogurisimo", "Serenito", "Shimmy", "Sancor Bebe", "Las Tres Ninas",
+          "Las Tres Niñas", "Manfrey", "Punta del Agua", "La Suipachense", "Verónica", "Mastellone", "Santa Rosa",
+          "Cotapa", "Barraza", "Adler"
+        ]
+      },
+      {
+        "CategoryName": "Panificados y Galletitas",
+        "Keywords": [
+          "galletit*", "galleta*", "bizcocho*", "bizcochuelo*", "budin*", "magdalena*", "madalena*", "muffin*", "pan",
+          "pan lactal", "pan de molde", "pan rallado", "rebozador", "pan hamburguesa", "pan para hamburguesa",
+          "pan pancho", "pan para pancho", "panchos", "pan dulce", "tostada*", "grisines", "facturas", "medialuna*",
+          "criollo*", "chipa*", "baguette*", "alfajor*", "oblea*", "vainillas", "pionono", "prepizza", "pizzeta*",
+          "tapa de empanada*", "tapa para empanada*", "tapas para empanada*", "tapa de tarta*", "tapa para tarta*",
+          "tapas para tarta*", "rapiditas", "tortillas de trigo", "pan arabe", "pan de campo", "pan integral",
+          "pan de salvado", "tostadas de arroz", "scon*", "donas", "dona*", "brownie*", "cookies"
+        ],
+        "Brands": [
+          "Bimbo", "Fargo", "Lactal", "Don Satur", "9 de Oro", "Bagley", "Terrabusi", "Oreo", "Pepitos", "Sonrisas",
+          "Chocolinas", "Criollitas", "Traviata", "Cerealitas", "Club Social", "Riera", "Jorgito", "Guaymallen",
+          "Havanna", "Cachafaz", "La Saltena", "Tia Maruca", "Okebon", "Pitusas", "Gran Federal", "Smams", "Mauricio",
+          "Lia", "Marinero", "Hojaldre", "Dia Panaderia", "Granja Tres Arroyos Pan", "Pozo", "Media Tarde", "Express",
+          "Mana", "Diversion", "Toddy Galletitas", "Frutigran"
+        ]
+      },
+      {
+        "CategoryName": "Fiambrería y Carnes",
+        "Keywords": [
+          "jamon", "salame", "salamin", "mortadela", "bondiola", "paleta", "panceta", "salchicha*", "hot dog*",
+          "chorizo*", "morcilla", "hamburguesa*", "milanesa*", "medallon*", "nuggets", "patitas", "pollo", "carne",
+          "asado", "vacio", "nalga", "peceto", "bife", "lomo", "picada", "cerdo", "pescado", "merluza", "salmon",
+          "mariscos", "atun fresco", "matambre", "osobuco", "carre", "costilla*", "pechuga*", "suprema*", "muslo*",
+          "pata muslo"
+        ],
+        "Brands": [
+          "Paty", "Swift", "Paladini", "Bocatti", "Cagnoli", "Riosma", "Campo Austral", "Granja del Sol", "Sadia",
+          "Vienissima", "Union Ganadera", "Good Mark", "Nuestra Carniceria", "Granja Tres Arroyos", "Calchaqui", "Lario",
+          "Fela", "Tres Cruces", "Pamplona", "Vegetalex", "Felices Las Vacas Fiambres"
+        ]
+      },
+      {
+        "CategoryName": "Almacén",
+        "Keywords": [
+          "arroz", "fideo*", "tallarin*", "spaghetti", "espagueti", "mostachol*", "tirabuzon*", "codito*", "macarron*",
+          "penne", "raviol*", "noquis", "sorrentino*", "capelettini", "panzotti*", "lasagna", "lasana", "canelon*",
+          "pastas", "polenta", "harina*", "premezcla*", "aceite*", "vinagre*", "aceto", "sal", "pimienta", "oregano",
+          "pimenton", "condimento*", "especia*", "caldo*", "sopa*", "pure de tomate", "tomate triturado",
+          "tomate perita", "extracto de tomate", "salsa*", "mayonesa*", "ketchup", "mostaza*", "aderezo*", "chimichurri",
+          "atun", "caballa", "sardina*", "pate", "picadillo", "arveja*", "choclo", "lenteja*", "poroto*", "garbanzo*",
+          "aceituna*", "palmito*", "durazno en almibar", "en almibar", "ensalada de frutas", "gelatina*",
+          "polvo para hornear", "levadura", "esencia de vainilla", "maicena", "almidon", "pure de papa*",
+          "pure instantaneo", "pure", "mermelada light", "conserva*", "encurtido*", "pickles",
+          "bizcochuelo para preparar", "flan para preparar", "postre para preparar", "sopa instantanea",
+          "fideos instantaneos", "quinoa", "chia", "lino", "avena instantanea", "legumbre*", "semola", "cuscus"
+        ],
+        "Brands": [
+          "Matarazzo", "Lucchetti", "Don Vicente", "Gallo", "Dos Hermanos", "Prestopronta", "Blancaflor", "Pureza",
+          "Favorita", "Natura", "Cocinero", "Canuelas", "Lira", "Hellmanns", "Savora", "Knorr", "Maggi", "Alicante",
+          "Dos Anclas", "Celusal", "Noel", "Cica", "Arisco", "Marolio", "La Campagnola", "Arcor", "Molinos Ala", "Bells",
+          "La Italiana", "La Parmesana", "Nuestra Cocina", "Carrefour Classic Almacen", "Morixe", "Terrabusi Pastas",
+          "Don Felipe", "Inca", "Mazola", "Chef", "Ideal", "Egran", "Lheritier", "Gourmet", "Royal", "Exquisita",
+          "Godet", "Kraft"
+        ]
+      },
+      {
+        "CategoryName": "Frutas y Verduras",
+        "Keywords": [
+          "papa", "papas", "batata*", "cebolla*", "tomate*", "lechuga", "zanahoria*", "zapallo", "zapallito*",
+          "calabaza", "banana*", "manzana*", "naranja*", "mandarina*", "limon*", "pera*", "durazno*", "frutilla*",
+          "arandano*", "kiwi", "anana*", "melon*", "sandia*", "ciruela*", "cereza*", "uva*", "palta*", "ajo", "morron*",
+          "pimiento*", "acelga", "espinaca", "brocoli", "coliflor", "pepino", "berenjena", "huevo", "huevos", "repollo*",
+          "rucula", "radicheta", "apio", "puerro*", "verdeo", "hongos", "champinon*", "champignon*", "frambuesa*",
+          "mora*", "pomelo*", "mango*", "maracuya", "fresh mix", "ensalada lista", "hojas verdes"
+        ],
+        "Brands": [
+          "Fresh Strawberries", "Carrefour El Mercado Frutas", "La Germinadora", "Bio Frut", "Huevos Del Campo"
+        ]
+      },
+      {
+        "CategoryName": "Indumentaria",
+        "Keywords": [
+          "ber", "berm", "blusa*", "zueco*", "sombrero*", "conjunto*", "denim", "top", "tops", "ropa"
+        ],
+        "Brands": []
+      },
+      {
+        "CategoryName": "Libreria y Jugueteria",
+        "Keywords": [
+          "lb", "col", "cartu", "auto", "autos", "vehiculo*", "xshot", "smashers", "surprise", "sorpresa", "maisto",
+          "pistola*", "lanzador*", "muneco*", "superheroe*", "juego de", "jue ", "jueg"
+        ],
+        "Brands": []
+      },
+      {
+        "CategoryName": "Electro y Tecnologia",
+        "Keywords": [
+          "auri", "notebook", "tablet", "impresora*", "toner", "cartucho de tinta"
+        ],
+        "Brands": []
+      },
+      {
+        "CategoryName": "Perfumería e Higiene",
+        "Keywords": [
+          "jab", "jabon", "jabones", "crema", "cremas", "gel", "algodon", "edp", "edt", "eau", "mascara", "esmaltes",
+          "cepillo pelo", "locion"
+        ],
+        "Brands": []
+      },
+      {
+        "CategoryName": "Golosinas y Snacks",
+        "Keywords": [
+          "chips", "choco", "cho", "bomb", "candy", "caram", "turr"
+        ],
+        "Brands": []
+      },
+      {
+        "CategoryName": "Panificados y Galletitas",
+        "Keywords": [
+          "galle", "gall ", "masas secas", "masitas", "pastelito*", "hojaldre"
+        ],
+        "Brands": []
+      },
+      {
+        "CategoryName": "Bebidas sin Alcohol",
+        "Keywords": [
+          "gaseo", "cola"
+        ],
+        "Brands": []
+      },
+      {
+        "CategoryName": "Lácteos",
+        "Keywords": [
+          "qso", "postre", "postres"
+        ],
+        "Brands": []
+      },
+      {
+        "CategoryName": "Hogar y Bazar",
+        "Keywords": [
+          "bolsa", "bolsas", "caja", "cajas", "frasco*", "botella*", "tarro*", "tapa", "tapas", "mesa", "mesas", "juego",
+          "juegos", "jue", "jueg", "cinta", "cintas", "tabla", "tablas", "bandeja*", "papel", "box", "mant", "cort",
+          "cuch", "esquinero*", "estaca*", "tarjeta*", "rollo", "rollos", "regalo", "carro", "planta", "plantas", "flor",
+          "flores", "gnomo*", "cascanueces", "deco", "decoracion", "vidrio", "aluminio", "acero", "madera", "plastico",
+          "metal", "set", "setx2", "setx3", "setx4", "kit", "pack2", "sahu", "aromass", "difu"
+        ],
+        "Brands": []
+      }
+    ]
+  }
+}

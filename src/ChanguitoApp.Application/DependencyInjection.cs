@@ -24,6 +24,7 @@ namespace ChanguitoApp.Application
             services.AddScoped<ICategoryService, CategoryService>();
             services.AddScoped<ICustomCategoryService, CustomCategoryService>();
             services.AddScoped<IProductService, ProductService>();
+            services.AddScoped<IProductAutoCategorizer, ProductAutoCategorizer>();
             services.AddScoped<IProductCustomCategoryService, ProductCustomCategoryService>();
             services.AddScoped<IPriceService, PriceService>();
             services.AddScoped<IRetailService, RetailService>();

@@ -1,3 +1,5 @@
+using ChanguitoApp.Application.DTOs.Product;
+using ChanguitoApp.Application.Interfaces.Services;
 using System.Runtime.CompilerServices;
 using ChanguitoApp.Application.DTOs.Import;
 using ChanguitoApp.Application.Import;
@@ -35,6 +37,8 @@ namespace ChanguitoApp.UnitTests.Import
         private readonly List<Product> _addedProducts = new();
         private readonly List<RetailProduct> _addedRetailProducts = new();
         private ImportRun? _run;
+        private ImportOptions _options = new();
+        private readonly Mock<IProductAutoCategorizer> _autoCategorizer = new();
 
         public ImportServiceTests()
         {
@@ -55,6 +59,8 @@ namespace ChanguitoApp.UnitTests.Import
 
             _products.Setup(p => p.GetEanIndexAsync(It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new Dictionary<string, Guid> { [KnownEan] = _knownProductId });
+            _products.Setup(p => p.GetBrandCategoryCountsAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new List<BrandCategoryCount>());
             _products.Setup(p => p.GetCandidatesWithoutEanAsync(It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new List<ProductMatchCandidate>());
             _products.Setup(p => p.AddAsync(It.IsAny<Product>(), It.IsAny<CancellationToken>()))
@@ -94,7 +100,8 @@ namespace ChanguitoApp.UnitTests.Import
                 new IPriceSource[] { _source = new FakeSource(branch, version) },
                 new ImportQueue(),
                 Mock.Of<ICurrentUserService>(),
-                Options.Create(new ImportOptions()),
+                Options.Create(_options),
+                _autoCategorizer.Object,
                 NullLogger<ImportService>.Instance);
         }
 
@@ -147,6 +154,104 @@ namespace ChanguitoApp.UnitTests.Import
             Assert.Equal("kg", product.UnitOfMeasurement);
             Assert.Equal(product.Id, Assert.Single(_addedPrices).ProductId);
             Assert.Equal(1, result.ProductsCreated);
+        }
+
+        [Fact]
+        public async Task Run_EanDesconocidoConReglaQueCoincide_UsaLaCategoriaExistente()
+        {
+            LatestPriceIs(1m, "1");
+            var pantry = new Category { Name = "Almacén" };
+            _categories.Setup(c => c.GetAllAsync(It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new[] { new Category { Name = "Sin categorizar" }, pantry });
+            _options = new ImportOptions
+            {
+                CategoryRules = { new CategoryRuleOption { CategoryName = "Almacen", Keywords = { "fideo*" } } }
+            };
+
+            await CreateSut(new SourceRowDto(NewEan, NewEan, "FIDEOS TALLARIN 500 GR", "MAROLIO", 500, "gr", 900m))
+                .RunAsync("SEPA");
+
+            Assert.Equal(pantry.Id, Assert.Single(_addedProducts).CategoryId);
+            _categories.Verify(c => c.AddAsync(It.IsAny<Category>(), It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task Run_EanDesconocidoConReglaDeCategoriaInexistente_LaCreaUnaSolaVez()
+        {
+            LatestPriceIs(1m, "1");
+            var added = new List<Category>();
+            _categories.Setup(c => c.AddAsync(It.IsAny<Category>(), It.IsAny<CancellationToken>()))
+                .Callback<Category, CancellationToken>((c, _) => added.Add(c))
+                .ReturnsAsync((Category c, CancellationToken _) => c);
+            _options = new ImportOptions
+            {
+                CategoryRules = { new CategoryRuleOption { CategoryName = "Almacén", Keywords = { "fideo*" } } }
+            };
+
+            await CreateSut(
+                    new SourceRowDto(NewEan, NewEan, "FIDEOS TALLARIN 500 GR", "MAROLIO", 500, "gr", 900m),
+                    new SourceRowDto("7791234000036", "7791234000036", "FIDEOS MOSTACHOL 500 GR", "MAROLIO", 500, "gr", 900m))
+                .RunAsync("SEPA");
+
+            var category = Assert.Single(added, c => c.Name == "Almacén");
+            Assert.All(_addedProducts, p => Assert.Equal(category.Id, p.CategoryId));
+        }
+
+        [Fact]
+        public async Task Run_EanDesconocidoSinReglaQueCoincida_UsaLaCategoriaDominanteDeLaMarca()
+        {
+            LatestPriceIs(1m, "1");
+            var pantry = new Category { Name = "Almacen" };
+            _categories.Setup(c => c.GetAllAsync(It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new[] { new Category { Name = "Sin categorizar" }, pantry });
+            _products.Setup(p => p.GetBrandCategoryCountsAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new List<BrandCategoryCount> { new("Marolio", "Almacen", 10) });
+            _options = new ImportOptions
+            {
+                CategoryRules = { new CategoryRuleOption { CategoryName = "Lácteos", Keywords = { "leche*" } } }
+            };
+
+            await CreateSut(new SourceRowDto(NewEan, NewEan, "PROD RARO 500 GR", "MAROLIO", 500, "gr", 900m))
+                .RunAsync("SEPA");
+
+            Assert.Equal(pantry.Id, Assert.Single(_addedProducts).CategoryId);
+        }
+
+        [Fact]
+        public async Task Run_ConProductosNuevos_CategorizaLoQueQuedoSinCategoriaAlTerminar()
+        {
+            LatestPriceIs(1m, "1");
+            _autoCategorizer.Setup(a => a.RunAsync(false, "import:SEPA", It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new AutoCategorizeResultDto());
+
+            await CreateSut(new SourceRowDto(NewEan, NewEan, "PROD RARO 500 GR", "MAROLIO", 500, "gr", 900m))
+                .RunAsync("SEPA");
+
+            _autoCategorizer.Verify(a => a.RunAsync(false, "import:SEPA", It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task Run_SiFallaLaAutocategorizacion_LaCargaIgualTerminaBien()
+        {
+            LatestPriceIs(1m, "1");
+            _autoCategorizer.Setup(a => a.RunAsync(It.IsAny<bool>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()))
+                .ThrowsAsync(new InvalidOperationException("boom"));
+
+            var result = await CreateSut(new SourceRowDto(NewEan, NewEan, "PROD RARO 500 GR", "MAROLIO", 500, "gr", 900m))
+                .RunAsync("SEPA");
+
+            Assert.Equal(1, result.ProductsCreated);
+            Assert.Equal(ChanguitoApp.Domain.Enums.ImportRunStatus.Succeeded, _run!.RunStatus);
+        }
+
+        [Fact]
+        public async Task Run_SinProductosNuevos_NoAutocategoriza()
+        {
+            LatestPriceIs(1m, "1");
+
+            await CreateSut(Yerba(1000m)).RunAsync("SEPA");
+
+            _autoCategorizer.VerifyNoOtherCalls();
         }
 
         [Fact]

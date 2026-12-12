@@ -22,7 +22,7 @@ namespace ChanguitoApp.UnitTests.Controllers
         {
             var products = new List<ProductResponseDto> { BuildResponse(Guid.NewGuid()) };
             _service
-                .Setup(s => s.GetAllAsync(It.IsAny<CancellationToken>()))
+                .Setup(s => s.GetAllAsync(It.IsAny<ProductQueryDto>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(products);
 
             var result = await _sut.GetAll();
@@ -30,6 +30,49 @@ namespace ChanguitoApp.UnitTests.Controllers
             var okResult = Assert.IsType<OkObjectResult>(result.Result);
             Assert.Equal(StatusCodes.Status200OK, okResult.StatusCode);
             Assert.Same(products, okResult.Value);
+        }
+
+        [Fact]
+        public async Task GetAll_PasaLosFiltrosAlServicio()
+        {
+            var query = new ProductQueryDto { Search = "leche", UncategorizedOnly = true };
+            _service
+                .Setup(s => s.GetAllAsync(query, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new List<ProductResponseDto>());
+
+            var result = await _sut.GetAll(query);
+
+            Assert.IsType<OkObjectResult>(result.Result);
+            _service.Verify(s => s.GetAllAsync(query, It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task BulkCategorize_Devuelve200ConElResultado()
+        {
+            var dto = new BulkCategorizeProductsDto { CategoryId = Guid.NewGuid(), NameContains = "leche" };
+            var expected = new BulkCategorizeResultDto { CategoryId = dto.CategoryId, Matched = 3, Updated = 3 };
+            _service
+                .Setup(s => s.BulkCategorizeAsync(dto, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(expected);
+
+            var result = await _sut.BulkCategorize(dto);
+
+            var okResult = Assert.IsType<OkObjectResult>(result.Result);
+            Assert.Same(expected, okResult.Value);
+        }
+
+        [Fact]
+        public async Task AutoCategorize_PorDefectoEsDryRun()
+        {
+            var expected = new AutoCategorizeResultDto { DryRun = true };
+            _service
+                .Setup(s => s.AutoCategorizeAsync(true, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(expected);
+
+            var result = await _sut.AutoCategorize();
+
+            var okResult = Assert.IsType<OkObjectResult>(result.Result);
+            Assert.Same(expected, okResult.Value);
         }
 
         [Fact]
