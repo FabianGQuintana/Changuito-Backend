@@ -134,6 +134,19 @@ namespace ChanguitoApp.UnitTests.Comparison
         }
 
         [Fact]
+        public async Task Compare_Precios_IncluyenPriceId()
+        {
+            var result = await _sut.CompareAsync(List());
+
+            var completo = result.Retails.Single(r => r.RetailId == _completo.Id);
+            var yerbaItem = completo.Items.Single(i => i.ProductId == _yerba.Id);
+            Assert.Equal(_completo.Id, yerbaItem.PriceId);
+
+            var azucarItem = completo.Items.Single(i => i.ProductId == _azucar.Id);
+            Assert.Equal(_completo.Id, azucarItem.PriceId);
+        }
+
+        [Fact]
         public async Task CompareShoppingList_SinSesion_LanzaUnauthorized()
         {
             _currentUser.SetupGet(c => c.IsAuthenticated).Returns(false);
