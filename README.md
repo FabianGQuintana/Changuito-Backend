@@ -142,6 +142,22 @@ Endpoints de importación (todos solo Admin):
 - `GET /api/shoppinglists/{id}/comparison` compara una lista guardada (solo su dueño o un Admin) y `POST /api/comparisons` compara una lista armada en el momento (`{ "items": [{ "productId": "...", "amount": 2 }] }`).
 - Por cada comercio devuelve el total, el % de cobertura, los productos que tiene con su precio y fecha, y los que le faltan. Además indica `bestCompleteRetailId` (el más barato con la lista completa), `cheapestRetailId` (el total más bajo aunque le falten productos), `bestCoverageRetailId` y `warnings` en texto para mostrar, por ejemplo cuando el más barato no tiene toda la lista.
 
+## Reportes de precios
+
+Un usuario autenticado puede reportar un precio incorrecto sugiriendo un nuevo valor. Un Admin revisa el reporte y lo aprueba o rechaza.
+
+- `POST /api/reports` (autenticado): crea un reporte. Body: `{ "priceId": "guid", "newValue": 123.45, "description": "opcional" }`. Valida que el precio exista y que el mismo usuario no tenga ya un reporte `Pending` para ese precio (si lo hay, responde `409 Conflict`).
+- `GET /api/reports` (autenticado): lista reportes. El usuario común ve solo los suyos; el Admin ve todos. Filtros opcionales: `status` (`Pending`, `Aprove`, `Rejected`), `page` (default 1), `pageSize` (default 20, máx 100).
+- `GET /api/reports/pending` (solo Admin): cola de reportes pendientes.
+- `GET /api/reports/history?status=Aprove|Rejected` (solo Admin): historial de reportes resueltos.
+- `GET /api/reports/{id}` (autenticado): detalle de un reporte propio (o cualquiera si es Admin).
+- `PATCH /api/reports/{id}/resolve` (solo Admin): resuelve un reporte. Body: `{ "status": "Aprove" | "Rejected", "resolutionNote": "opcional" }`.
+  - Al **aprobar** (`Aprove`) se crea un **nuevo** registro en `Prices` con el valor sugerido (el historial no se modifica nunca), dentro de una transacción.
+  - Al **rechazar** (`Rejected`) no se crea precio; solo se registra la resolución.
+  - Se guarda quién resolvió (`ResolvedByUserId`) y cuándo (`ResolvedAtUtc`, UTC).
+  - Si el reporte ya fue resuelto, responde `409 Conflict`.
+- También existen `POST /api/reports/{id}/resolve` y `PUT /api/reports/{id}` como alias de resolución para compatibilidad.
+
 ## Convenciones de código
 
 - Controllers: `[ApiController]`, `[Route("api/[controller]")]`, reciben el servicio por inyección y no contienen lógica de negocio.
