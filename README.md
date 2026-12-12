@@ -85,6 +85,11 @@ Se define en `appsettings.json` (valores no secretos) y en User Secrets (secreto
 | `Import:Schedule:DailyAtUtc` | Hora UTC de la importación diaria (por defecto `07:00`, equivale a las 04:00 de Argentina) |
 | `Import:Sepa:Localities` | Lista de ciudades para limitar la importación (ej. `["Corrientes"]`). Vacía = toda la provincia de Corrientes |
 | `Import:Sepa:LocalZipPath` | Ruta de un zip SEPA ya descargado para pruebas. Vacía = baja el último zip publicado |
+| `Import:UncategorizedCategoryName` | Categoría de los productos que ninguna regla clasifica (por defecto `Sin categorizar`) |
+| `Import:CategoryRules` | Reglas ordenadas de autocategorización por palabras clave y marcas, en `categoryrules.json` (ver [Categorización de productos](#categorización-de-productos)) |
+| `Import:BrandInference` | Inferencia por marca cuando ninguna regla coincide: `Enabled`, `MinProducts` (por defecto 4) y `MinShare` (por defecto 0.8) |
+| `Import:WordInference` | Inferencia por palabras del nombre cuando tampoco alcanza la marca: `Enabled`, `MinOccurrences` (por defecto 8) y `MinShare` (por defecto 0.9) |
+| `Import:AutoCategorizeAfterImport` | Al terminar cada importación, categorizar lo que quedó sin categoría (por defecto `true`) |
 
 ## Base de datos
 
@@ -133,6 +138,39 @@ Endpoints de importación (todos solo Admin):
 | `GET /api/imports/runs` | Lista el resumen de cada corrida |
 | `GET /api/imports/unmatched` | Lista productos sin asociar a un `Product` |
 | `PATCH /api/imports/unmatched/{id}` | Asocia un producto sin matchear a un `Product` existente |
+
+## Categorización de productos
+
+Los productos nuevos que trae SEPA se clasifican solos en tres pasos, de más a menos preciso:
+
+1. **Reglas** de `src/ChanguitoApp.API/categoryrules.json` (sección `Import:CategoryRules`). Es un archivo aparte de `appsettings.json` porque tiene más de 1.500 palabras clave.
+2. **Inferencia por marca**: si ninguna regla coincide, se usa la categoría donde ya está la mayoría de los productos de esa marca (al menos `MinProducts` productos y `MinShare` del total). Aprende tanto de lo que categorizó un admin como de lo que clasificaron las reglas. Las marcas genéricas o de cadenas que venden de todo (Sin marca, Genérico, Carrefour, Dia, Check...) nunca se usan.
+
+3. **Inferencia por palabras**: cada palabra del nombre que aparece en al menos `MinOccurrences` productos categorizados, y en `MinShare` de ellos dentro de la misma categoría, vota por esa categoría ("panty" → Indumentaria, "chardonay" → Bebidas con Alcohol). Gana la más votada; si hay empate no se decide. Se ignoran números, envases, colores y tamaños.
+
+Durante la carga se aplican las reglas y la marca producto por producto. Al terminar, con todo ya cargado, se vuelve a pasar por los tres pasos lo que quedó en `Sin categorizar` (`Import:AutoCategorizeAfterImport`). Si ese paso falla, la carga igual queda bien y se registra en el log.
+
+Si nada de eso alcanza, el producto queda en `Sin categorizar` para que un admin lo ordene. Medido contra la base SEPA de Corrientes (47.193 productos): las reglas clasifican el 85,5 %, con la marca se llega al 87,8 % y con las palabras al 88,8 %.
+
+- Cada regla tiene `CategoryName`, `Keywords` y `Brands`. Las reglas se evalúan **en orden** y gana la primera que coincide. Una misma categoría puede tener varias reglas en distintas posiciones; el archivo está ordenado en tres bloques:
+  - **Precisión** al principio: frases de comida o higiene que contienen palabras de bazar o ropa ("pan de molde", "toalla femenina", "body splash").
+  - **No alimentos** (mascotas, bebés, electro, indumentaria, librería y juguetería, ferretería, perfumería, limpieza, hogar) antes que alimentos, porque los nombres de objetos suelen mencionar comidas ("Vela Coco Vainilla", "Molde Budín").
+  - **Respaldo** al final: palabras genéricas o abreviadas ("bolsa", "caja", "ber", "col") que solo deciden si nada más específico coincidió.
+- Primero se buscan las palabras clave en el **nombre** del producto. Recién si ninguna coincide se usa la **marca exacta**, porque marcas como Arcor o Marolio venden de todo.
+- Se ignoran tildes y mayúsculas. Una palabra clave coincide por palabra completa (`sal` no coincide con "salsa"); si termina en `*` coincide por prefijo (`galletit*` cubre "galletita" y "galletitas").
+- Si la categoría de una regla no existe, se crea automáticamente. Las categorías existentes se reconocen sin tildes ni mayúsculas (la regla "Lácteos" usa la categoría "Lacteos").
+- Cuidado con las palabras cortas: en SEPA "Pet" es el envase, "Bot" es botella y "Org" es orgánico. Por eso esas abreviaturas no están como palabras clave.
+- Los cambios en `categoryrules.json` se toman al reiniciar la API.
+
+Endpoints:
+
+| Método y ruta | Acceso | Qué hace |
+|---|---|---|
+| `GET /api/products?search=&brand=&categoryId=&uncategorizedOnly=` | Libre | Lista productos con filtros opcionales. `search` busca texto en el nombre o un EAN exacto |
+| `POST /api/products/bulk-categorize` | Admin | Mueve muchos productos a una categoría, por `productIds` y/o por filtro (`nameContains`, `brand`, `onlyUncategorized`). Con `dryRun: true` solo cuenta cuántos coinciden |
+| `POST /api/products/auto-categorize?dryRun=true` | Admin | Re-clasifica los productos que siguen en `Sin categorizar`. Por defecto es una simulación que devuelve el resumen por categoría con ejemplos; con `dryRun=false` aplica los cambios en una transacción. Usa los mismos tres pasos que la importación (`inferredByBrand` e `inferredByWords` indican cuántos se resolvieron por marca y por palabras) |
+
+Flujo sugerido al cambiar las reglas: llamar a `auto-categorize` con `dryRun=true`, revisar los ejemplos y después ejecutarlo con `dryRun=false`. Lo que quede sin categorizar se ordena con `bulk-categorize`.
 
 ## Mapa y comparador
 
@@ -183,3 +221,4 @@ Conventional Commits, por ejemplo `feat(database): configure PostgreSQL connecti
 - [x] Importación SEPA (rama `feature/import-sepa`)
 - [x] Mapa y comparador
 - [x] Tests unitarios (`UnitNormalizer`, `EanHelper`, `ProductMatcher`, regla de no duplicar precio)
+- [x] Categorización automática de productos por reglas y recategorización masiva (rama `feature/product-categorization`)

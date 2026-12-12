@@ -29,6 +29,8 @@ builder.Services.AddInfrastructure(builder.Configuration);
 
 #region Cargas automáticas (SEPA)
 
+// Reglas de autocategorización de productos: archivo aparte porque son largas (Import:CategoryRules)
+builder.Configuration.AddJsonFile("categoryrules.json", optional: true, reloadOnChange: true);
 builder.Services.Configure<ImportOptions>(builder.Configuration.GetSection(ImportOptions.SectionName));
 builder.Services.AddHostedService<ImportWorker>();
 

@@ -7,6 +7,7 @@ using ChanguitoApp.Application.Import;
 using ChanguitoApp.Application.Interfaces;
 using ChanguitoApp.Application.Interfaces.Import;
 using ChanguitoApp.Application.Interfaces.Security;
+using ChanguitoApp.Application.Interfaces.Services;
 using ChanguitoApp.Application.Mappers;
 using ChanguitoApp.Domain.Entities;
 using ChanguitoApp.Domain.Enums;
@@ -34,6 +35,7 @@ namespace ChanguitoApp.Application.Services
         private readonly IImportQueue _queue;
         private readonly ICurrentUserService _currentUser;
         private readonly ImportOptions _options;
+        private readonly IProductAutoCategorizer _autoCategorizer;
         private readonly ILogger<ImportService> _logger;
 
         public ImportService(
@@ -42,6 +44,7 @@ namespace ChanguitoApp.Application.Services
             IImportQueue queue,
             ICurrentUserService currentUser,
             IOptions<ImportOptions> options,
+            IProductAutoCategorizer autoCategorizer,
             ILogger<ImportService> logger)
         {
             _unitOfWork = unitOfWork;
@@ -49,6 +52,7 @@ namespace ChanguitoApp.Application.Services
             _queue = queue;
             _currentUser = currentUser;
             _options = options.Value;
+            _autoCategorizer = autoCategorizer;
             _logger = logger;
         }
 
@@ -98,7 +102,10 @@ namespace ChanguitoApp.Application.Services
 
             try
             {
-                var categoryId = await GetOrCreateUncategorizedAsync(ct);
+                var uncategorizedId = await GetOrCreateUncategorizedAsync(ct);
+                var classifier = new ProductCategoryClassifier(_options.CategoryRules);
+                var categoryCache = await BuildCategoryCacheAsync(classifier, ct);
+                var brandIndex = await BuildBrandIndexAsync(uncategorizedId, ct);
                 var matcher = await BuildMatcherAsync(ct);
 
                 await foreach (var branch in source.ReadAsync(ct))
@@ -108,7 +115,7 @@ namespace ChanguitoApp.Application.Services
 
                     try
                     {
-                        await ImportBranchAsync(source.Name, branch, categoryId, matcher, stats, ct);
+                        await ImportBranchAsync(source.Name, branch, uncategorizedId, classifier, categoryCache, brandIndex, matcher, stats, ct);
                     }
                     catch (Exception ex) when (ex is not OperationCanceledException)
                     {
@@ -116,10 +123,14 @@ namespace ChanguitoApp.Application.Services
                         _logger.LogError(ex, "Falló la importación de la sucursal {ExternalId}", branch.Retail.ExternalId);
                         failedBranches.Add(branch.Retail.ExternalId);
                         _unitOfWork.ClearChangeTracker();
-                        // Los productos creados en memoria no se guardaron: reconstruir índices
+                        // Los productos y categorías creados en memoria no se guardaron: reconstruir índices
+                        categoryCache = await BuildCategoryCacheAsync(classifier, ct);
+                        brandIndex = await BuildBrandIndexAsync(uncategorizedId, ct);
                         matcher = await BuildMatcherAsync(ct);
                     }
                 }
+
+                await AutoCategorizeAfterImportAsync(source.Name, stats, ct);
             }
             catch (OperationCanceledException)
             {
@@ -150,10 +161,37 @@ namespace ChanguitoApp.Application.Services
             return saved.ToDto();
         }
 
+        // Con todos los productos ya cargados, la marca y las palabras tienen más ejemplos de los que había
+        // al crear cada producto: se vuelve a intentar con los que quedaron sin categorizar
+        private async Task AutoCategorizeAfterImportAsync(string sourceName, RunStats stats, CancellationToken ct)
+        {
+            if (!_options.AutoCategorizeAfterImport || stats.ProductsCreated == 0)
+            {
+                return;
+            }
+
+            try
+            {
+                _unitOfWork.ClearChangeTracker();
+                var result = await _autoCategorizer.RunAsync(dryRun: false, modifiedBy: $"import:{sourceName}", ct);
+                _logger.LogInformation(
+                    "Autocategorización posterior a {Source}: {Categorized} de {Evaluated} productos ({ByBrand} por marca, {ByWords} por palabras), quedan {Remaining} sin categorizar",
+                    sourceName, result.Categorized, result.Evaluated, result.InferredByBrand, result.InferredByWords, result.StillUncategorized);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                // No invalida la carga: los productos y precios ya están guardados
+                _logger.LogWarning(ex, "Falló la autocategorización posterior a la importación {Source}", sourceName);
+            }
+        }
+
         private async Task ImportBranchAsync(
             string sourceName,
             SourceBranchDto branch,
-            Guid categoryId,
+            Guid uncategorizedId,
+            ProductCategoryClassifier classifier,
+            Dictionary<string, Guid> categoryCache,
+            BrandCategoryIndex brandIndex,
             ProductMatcher matcher,
             RunStats stats,
             CancellationToken ct)
@@ -194,6 +232,9 @@ namespace ChanguitoApp.Application.Services
                 // Sin match pero con EAN: es un producto nuevo para Changuito
                 if (productId is null && ean is not null)
                 {
+                    var resolvedCategoryId = await ResolveCategoryIdAsync(
+                        rawName, brand, uncategorizedId, classifier, categoryCache, brandIndex, ct);
+
                     var product = new Product
                     {
                         Name = name,
@@ -201,7 +242,7 @@ namespace ChanguitoApp.Application.Services
                         Ean = ean,
                         UnitOfMeasurement = presentation.Unit,
                         Image = string.Empty, // Se completa con el enriquecimiento (VTEX) o a mano
-                        CategoryId = categoryId
+                        CategoryId = resolvedCategoryId
                     };
                     await _unitOfWork.Products.AddAsync(product, ct);
                     matcher.Register(product.Id, ean, name, brand, presentation.Unit);
@@ -347,6 +388,94 @@ namespace ChanguitoApp.Application.Services
             await _unitOfWork.Categories.AddAsync(category, ct);
             await _unitOfWork.SaveAsync(ct);
             return category.Id;
+        }
+
+        private async Task<Dictionary<string, Guid>> BuildCategoryCacheAsync(
+            ProductCategoryClassifier classifier,
+            CancellationToken ct)
+        {
+            var cache = new Dictionary<string, Guid>(StringComparer.Ordinal);
+            if (!classifier.HasRules)
+            {
+                return cache;
+            }
+
+            var existing = await _unitOfWork.Categories.GetAllAsync(ct);
+            foreach (var category in existing)
+            {
+                var key = TextNormalizer.ForComparison(category.Name);
+                if (!string.IsNullOrEmpty(key))
+                {
+                    cache.TryAdd(key, category.Id);
+                }
+            }
+
+            return cache;
+        }
+
+        private async Task<Guid> ResolveCategoryIdAsync(
+            string rawName,
+            string brand,
+            Guid uncategorizedId,
+            ProductCategoryClassifier classifier,
+            Dictionary<string, Guid> categoryCache,
+            BrandCategoryIndex brandIndex,
+            CancellationToken ct)
+        {
+            // Primero las reglas; si no alcanzan, la categoría dominante de la marca
+            var suggestedName = classifier.Classify(rawName, brand);
+            if (suggestedName is not null)
+            {
+                // Lo que clasifican las reglas también enseña a la inferencia por marca durante la misma carga
+                brandIndex.Add(brand, suggestedName);
+            }
+            else
+            {
+                suggestedName = brandIndex.Suggest(brand);
+            }
+
+            if (suggestedName is null)
+            {
+                return uncategorizedId;
+            }
+
+            var key = TextNormalizer.ForComparison(suggestedName);
+            if (categoryCache.TryGetValue(key, out var cachedId))
+            {
+                return cachedId;
+            }
+
+            var existing = await _unitOfWork.Categories.GetByNameAsync(suggestedName, ct);
+            if (existing is not null)
+            {
+                categoryCache[key] = existing.Id;
+                return existing.Id;
+            }
+
+            var created = new Category
+            {
+                Name = TextNormalizer.Truncate(suggestedName, 50),
+                Description = "Categoría generada automáticamente por reglas de importación."
+            };
+            await _unitOfWork.Categories.AddAsync(created, ct);
+            categoryCache[key] = created.Id;
+            return created.Id;
+        }
+
+        private async Task<BrandCategoryIndex> BuildBrandIndexAsync(Guid uncategorizedId, CancellationToken ct)
+        {
+            var index = new BrandCategoryIndex(_options.BrandInference);
+            if (!index.Enabled)
+            {
+                return index;
+            }
+
+            foreach (var row in await _unitOfWork.Products.GetBrandCategoryCountsAsync(uncategorizedId, ct))
+            {
+                index.Add(row.Brand, row.CategoryName, row.Count);
+            }
+
+            return index;
         }
 
         private async Task<ProductMatcher> BuildMatcherAsync(CancellationToken ct)
