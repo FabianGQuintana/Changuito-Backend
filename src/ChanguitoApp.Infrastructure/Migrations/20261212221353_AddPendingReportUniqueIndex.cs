@@ -19,7 +19,7 @@ namespace ChanguitoApp.Infrastructure.Migrations
                 table: "Reports",
                 columns: new[] { "UserId", "PriceId" },
                 unique: true,
-                filter: "[Status] = 'Pending' AND [DeletedAt] IS NULL");
+                filter: "\"Status\" = 'Pending' AND \"DeletedAt\" IS NULL");
         }
 
         /// <inheritdoc />

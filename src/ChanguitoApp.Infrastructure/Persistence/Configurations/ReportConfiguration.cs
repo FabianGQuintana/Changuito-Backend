@@ -22,7 +22,7 @@ namespace ChanguitoApp.Infrastructure.Persistence.Configurations
             // Un usuario no puede tener más de un reporte Pendiente para el mismo precio (refuerzo en DB).
             builder.HasIndex(r => new { r.UserId, r.PriceId })
                 .IsUnique()
-                .HasFilter("[Status] = 'Pending' AND [DeletedAt] IS NULL")
+                .HasFilter("\"Status\" = 'Pending' AND \"DeletedAt\" IS NULL")
                 .HasDatabaseName("IX_Reports_UserId_PriceId_Pending");
 
             builder.Property(r => r.ResolvedAtUtc);
