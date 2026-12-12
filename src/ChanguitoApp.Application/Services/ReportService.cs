@@ -52,17 +52,52 @@ namespace ChanguitoApp.Application.Services
             return report.ToDto();
         }
 
-        public async Task<List<ReportResponseDto>> GetAllAsync(CancellationToken ct = default)
+        public async Task<List<ReportResponseDto>> GetAllAsync(
+            StatusReport? status = null,
+            int page = 1,
+            int pageSize = 20,
+            CancellationToken ct = default)
         {
             var userId = _currentUser.EnsureAuthenticated();
 
+            if (page < 1) page = 1;
+            if (pageSize < 1) pageSize = 20;
+            if (pageSize > 100) pageSize = 100;
+
+            IEnumerable<Report> reports;
+
             if (_currentUser.IsAdmin())
             {
-                return await _unitOfWork.Reports.SelectAsync(ReportMapper.ToDtoExpression, null, ct);
+                if (status.HasValue)
+                {
+                    if (!Enum.IsDefined(status.Value))
+                        throw new AppValidationException("status", "El estado del reporte no es válido.");
+
+                    reports = await _unitOfWork.Reports.GetByStatusAsync(status.Value, ct);
+                }
+                else
+                {
+                    reports = await _unitOfWork.Reports.GetAllAsync(ct);
+                }
+            }
+            else
+            {
+                reports = await _unitOfWork.Reports.GetByUserAsync(userId, ct);
+
+                if (status.HasValue)
+                {
+                    if (!Enum.IsDefined(status.Value))
+                        throw new AppValidationException("status", "El estado del reporte no es válido.");
+
+                    reports = reports.Where(r => r.Status == status.Value).ToList();
+                }
             }
 
-            var mine = await _unitOfWork.Reports.GetByUserAsync(userId, ct);
-            return mine.ToDtoList();
+            return reports
+                .OrderByDescending(r => r.CreatedAt)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToDtoList();
         }
 
         public async Task<List<ReportResponseDto>> GetPendingAsync(CancellationToken ct = default)
@@ -105,6 +140,17 @@ namespace ChanguitoApp.Application.Services
 
             var price = await _unitOfWork.Prices.GetByIdAsync(dto.PriceId, ct)
                 ?? throw new NotFoundException("El precio reportado no existe.");
+
+            // RF-XX: Validar que el usuario no tenga ya un reporte Pendiente para ese precio
+            var existingPending = await _unitOfWork.Reports.ExistsAsync(
+                r => r.UserId == userId && r.PriceId == dto.PriceId && r.IsPending,
+                ct);
+
+            if (existingPending)
+            {
+                throw new ConflictException($"El usuario ya tiene un reporte Pendiente para el precio ID {dto.PriceId}. " +
+                    "Resolvé el reporte actual (aprobar o rechazar) antes de crear uno nuevo.");
+            }
 
             var report = dto.ToEntity();
             report.UserId = userId;
