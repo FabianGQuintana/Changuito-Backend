@@ -22,12 +22,16 @@ namespace ChanguitoApp.API.Controllers
             _service = service;
         }
 
-        /// <summary>Lista los reportes propios; Admin ve todos.</summary>
+        /// <summary>Lista los reportes propios; Admin ve todos con filtro por estado y paginación.</summary>
         [HttpGet]
         [ProducesResponseType(typeof(List<ReportResponseDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
-        public async Task<ActionResult<List<ReportResponseDto>>> GetAll(CancellationToken ct = default)
-            => Ok(await _service.GetAllAsync(ct));
+        public async Task<ActionResult<List<ReportResponseDto>>> GetAll(
+            [FromQuery] StatusReport? status = null,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 20,
+            CancellationToken ct = default)
+            => Ok(await _service.GetAllAsync(status, page, pageSize, ct));
 
         /// <summary>Lista la cola de reportes pendientes de revisión (más antiguos primero). Solo Admin.</summary>
         [HttpGet("pending")]
@@ -98,6 +102,21 @@ namespace ChanguitoApp.API.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
         public async Task<ActionResult<ReportResponseDto>> Resolve(
+            Guid id,
+            [FromBody] UpdateReportDto dto,
+            CancellationToken ct = default)
+            => Ok(await _service.UpdateAsync(id, dto, ct));
+
+        /// <summary>Resuelve un reporte pendiente (aprobar o rechazar). Solo Admin.</summary>
+        [HttpPatch("{id:guid}/resolve")]
+        [Authorize(Policy = nameof(UserRole.Admin))]
+        [ProducesResponseType(typeof(ReportResponseDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+        public async Task<ActionResult<ReportResponseDto>> ResolvePatch(
             Guid id,
             [FromBody] UpdateReportDto dto,
             CancellationToken ct = default)

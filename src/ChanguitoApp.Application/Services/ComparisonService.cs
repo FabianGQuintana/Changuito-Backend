@@ -94,6 +94,7 @@ namespace ChanguitoApp.Application.Services
                     .Select(p => new ComparisonItemDto
                     {
                         ProductId = p.ProductId,
+                        PriceId = p.Id,
                         ProductName = p.Product?.Name ?? NameOf(p.ProductId),
                         Brand = p.Product?.Brand,
                         Amount = amounts[p.ProductId],

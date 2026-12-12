@@ -36,5 +36,36 @@ namespace ChanguitoApp.Application.Interfaces.Repositories
 
         // Productos activos sin EAN, con los datos mínimos para el matching por texto
         Task<List<ProductMatchCandidate>> GetCandidatesWithoutEanAsync(CancellationToken ct = default);
+
+        // Listado filtrado proyectado a DTO (GET /api/products con filtros)
+        Task<List<TDto>> SearchProjectedAsync<TDto>(
+            ProductFilter filter,
+            System.Linq.Expressions.Expression<Func<Product, TDto>> selector,
+            CancellationToken ct = default);
+
+        // Cantidad de productos que cumplen el filtro
+        Task<int> CountAsync(ProductFilter filter, CancellationToken ct = default);
+
+        // Cambia la categoría de todos los productos del filtro en una sola sentencia SQL
+        Task<int> UpdateCategoryAsync(
+            ProductFilter filter,
+            Guid categoryId,
+            string? modifiedBy,
+            CancellationToken ct = default);
+
+        // Id, nombre y marca de los productos de una categoría (para re-clasificarlos por reglas)
+        Task<List<ProductClassificationCandidate>> GetClassificationCandidatesAsync(
+            Guid categoryId,
+            CancellationToken ct = default);
+
+        // Nombre, marca y categoría de los productos categorizados (para aprender marcas y palabras)
+        Task<List<ProductCategorySample>> GetCategorizedSamplesAsync(
+            Guid excludeCategoryId,
+            CancellationToken ct = default);
+
+        // Cantidad de productos por marca y categoría, sin contar una categoría (para inferir por marca)
+        Task<List<BrandCategoryCount>> GetBrandCategoryCountsAsync(
+            Guid excludeCategoryId,
+            CancellationToken ct = default);
     }
 }

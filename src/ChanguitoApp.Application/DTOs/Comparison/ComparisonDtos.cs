@@ -62,6 +62,7 @@ namespace ChanguitoApp.Application.DTOs.Comparison
     public class ComparisonItemDto
     {
         public Guid ProductId { get; set; }
+        public Guid PriceId { get; set; }
         public string ProductName { get; set; } = string.Empty;
         public string? Brand { get; set; }
         public decimal Amount { get; set; }
