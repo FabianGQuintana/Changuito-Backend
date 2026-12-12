@@ -96,6 +96,30 @@ namespace ChanguitoApp.API.Controllers
             CancellationToken ct = default)
             => Ok(await _service.UpdateAsync(id, dto, ct));
 
+        /// <summary>Cambia el rol de un usuario. Solo Admin.</summary>
+        /// <param name="id">Identificador del usuario.</param>
+        /// <param name="dto">Rol nuevo (Admin o User).</param>
+        /// <param name="ct">Token de cancelación.</param>
+        /// <response code="200">Rol actualizado.</response>
+        /// <response code="400">Datos inválidos.</response>
+        /// <response code="401">El usuario no está autenticado.</response>
+        /// <response code="403">El usuario no tiene el rol Admin.</response>
+        /// <response code="404">El usuario o el rol no existe.</response>
+        /// <response code="409">No se puede quitar el propio rol Admin o dejar al sistema sin administradores.</response>
+        [HttpPatch("{id:guid}/role")]
+        [Authorize(Policy = nameof(Domain.Enums.UserRole.Admin))]
+        [ProducesResponseType(typeof(UserResponseDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+        public async Task<ActionResult<UserResponseDto>> UpdateRole(
+            Guid id,
+            [FromBody] UpdateUserRoleDto dto,
+            CancellationToken ct = default)
+            => Ok(await _service.UpdateRoleAsync(id, dto, ct));
+
         /// <summary>Elimina lógicamente un usuario propio o cualquiera si el solicitante es Admin.</summary>
         /// <param name="id">Identificador del usuario.</param>
         /// <param name="ct">Token de cancelación.</param>

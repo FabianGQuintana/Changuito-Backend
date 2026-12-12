@@ -196,6 +196,14 @@ Un usuario autenticado puede reportar un precio incorrecto sugiriendo un nuevo v
   - Si el reporte ya fue resuelto, responde `409 Conflict`.
 - También existen `POST /api/reports/{id}/resolve` y `PUT /api/reports/{id}` como alias de resolución para compatibilidad.
 
+## Gestión de usuarios (Admin)
+
+- `PATCH /api/users/{id}/role` (solo Admin): cambia el rol de un usuario. Body: `{ "role": "Admin" | "User" }` (valores reales del enum en el proyecto: `Admin`, `User`).
+  - `200`: rol actualizado (devuelve el usuario).
+  - `404`: usuario o rol inexistente.
+  - `403`: quien llama no es Admin.
+  - `409`: un Admin intenta quitarse su propio rol, o el cambio dejaría al sistema sin ningún Admin.
+
 ## Convenciones de código
 
 - Controllers: `[ApiController]`, `[Route("api/[controller]")]`, reciben el servicio por inyección y no contienen lógica de negocio.
