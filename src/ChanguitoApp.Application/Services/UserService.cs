@@ -22,6 +22,7 @@ namespace ChanguitoApp.Application.Services
         private readonly IValidator<UpdateUserRoleDto> _updateRoleValidator;
         private readonly IPasswordHasher _passwordHasher;
         private readonly ICurrentUserService _currentUser;
+        private readonly TimeProvider _timeProvider;
 
         public UserService(
             IUnitOfWork unitOfWork,
@@ -29,7 +30,8 @@ namespace ChanguitoApp.Application.Services
             IValidator<UpdateUserDto> updateValidator,
             IValidator<UpdateUserRoleDto> updateRoleValidator,
             IPasswordHasher passwordHasher,
-            ICurrentUserService currentUser)
+            ICurrentUserService currentUser,
+            TimeProvider timeProvider)
         {
             _unitOfWork = unitOfWork;
             _createValidator = createValidator;
@@ -37,6 +39,7 @@ namespace ChanguitoApp.Application.Services
             _updateRoleValidator = updateRoleValidator;
             _passwordHasher = passwordHasher;
             _currentUser = currentUser;
+            _timeProvider = timeProvider;
         }
 
         public async Task<UserResponseDto> GetByIdAsync(Guid id, CancellationToken ct = default)
@@ -156,6 +159,15 @@ namespace ChanguitoApp.Application.Services
             user.RoleId = newRole.Id;
             user.Role = newRole;
             _unitOfWork.Users.Update(user);
+
+            var utcNow = _timeProvider.GetUtcNow().UtcDateTime;
+            var activeTokens = await _unitOfWork.RefreshTokens.GetActiveByUserIdAsync(user.Id, utcNow, ct);
+            foreach (var token in activeTokens)
+            {
+                token.Revoke(utcNow, "Revoked due to role change");
+                _unitOfWork.RefreshTokens.Update(token);
+            }
+
             await _unitOfWork.SaveAsync(ct);
 
             return user.ToDto();

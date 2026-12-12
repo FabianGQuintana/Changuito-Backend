@@ -19,6 +19,7 @@ namespace ChanguitoApp.UnitTests.Services
         private readonly Mock<IUnitOfWork> _unitOfWork = new();
         private readonly Mock<IUserRepository> _users = new();
         private readonly Mock<IRoleRepository> _roles = new();
+        private readonly Mock<IRefreshTokenRepository> _refreshTokens = new();
         private readonly Mock<IPasswordHasher> _passwordHasher = new();
         private readonly Mock<ICurrentUserService> _currentUser = new();
         private readonly Mock<IValidator<UpdateUserDto>> _updateValidator = new();
@@ -28,6 +29,10 @@ namespace ChanguitoApp.UnitTests.Services
         {
             _unitOfWork.SetupGet(u => u.Users).Returns(_users.Object);
             _unitOfWork.SetupGet(u => u.Roles).Returns(_roles.Object);
+            _unitOfWork.SetupGet(u => u.RefreshTokens).Returns(_refreshTokens.Object);
+            _refreshTokens
+                .Setup(r => r.GetActiveByUserIdAsync(It.IsAny<Guid>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new List<RefreshToken>());
 
             _sut = new UserService(
                 _unitOfWork.Object,
@@ -35,7 +40,8 @@ namespace ChanguitoApp.UnitTests.Services
                 _updateValidator.Object,
                 new UpdateUserRoleDtoValidator(),
                 _passwordHasher.Object,
-                _currentUser.Object);
+                _currentUser.Object,
+                TimeProvider.System);
         }
 
         [Fact]
@@ -240,6 +246,40 @@ namespace ChanguitoApp.UnitTests.Services
             Authenticate(asAdmin: false);
 
             await Assert.ThrowsAsync<ForbiddenException>(() => _sut.UpdateRoleAsync(Guid.NewGuid(), new UpdateUserRoleDto { Role = UserRole.User }));
+        }
+        [Fact]
+        public async Task UpdateRole_AlCambiarRol_RevocaRefreshTokensActivosDelUsuario()
+        {
+            Authenticate(asAdmin: true);
+            var adminRole = new Role { Id = Guid.NewGuid(), NameRol = UserRole.Admin };
+            var userRole = new Role { Id = Guid.NewGuid(), NameRol = UserRole.User };
+            var target = new User
+            {
+                Id = Guid.NewGuid(),
+                Name = "Ana",
+                LastName = "Perez",
+                Email = "ana@example.com",
+                PasswordHash = "hash",
+                RoleId = userRole.Id,
+                Role = userRole
+            };
+            var token1 = new RefreshToken { UserId = target.Id, TokenHash = "h1", ExpiresAtUtc = DateTime.UtcNow.AddDays(1) };
+            var token2 = new RefreshToken { UserId = target.Id, TokenHash = "h2", ExpiresAtUtc = DateTime.UtcNow.AddDays(1) };
+
+            _users.Setup(u => u.GetByIdWithRoleAsync(target.Id, It.IsAny<CancellationToken>())).ReturnsAsync(target);
+            _roles.Setup(r => r.GetByNameAsync(UserRole.Admin, It.IsAny<CancellationToken>())).ReturnsAsync(adminRole);
+            _refreshTokens.Setup(r => r.GetActiveByUserIdAsync(target.Id, It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new List<RefreshToken> { token1, token2 });
+
+            await _sut.UpdateRoleAsync(target.Id, new UpdateUserRoleDto { Role = UserRole.Admin });
+
+            Assert.NotNull(token1.RevokedAtUtc);
+            Assert.NotNull(token2.RevokedAtUtc);
+            Assert.Equal("Revoked due to role change", token1.RevocationReason);
+            Assert.Equal("Revoked due to role change", token2.RevocationReason);
+            _refreshTokens.Verify(r => r.Update(token1), Times.Once);
+            _refreshTokens.Verify(r => r.Update(token2), Times.Once);
+            _refreshTokens.Verify(r => r.GetActiveByUserIdAsync(target.Id, It.IsAny<DateTime>(), It.IsAny<CancellationToken>()), Times.Once);
         }
         private void Authenticate(bool asAdmin)
         {
