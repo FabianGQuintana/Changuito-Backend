@@ -143,7 +143,7 @@ namespace ChanguitoApp.Application.Services
 
             // RF-XX: Validar que el usuario no tenga ya un reporte Pendiente para ese precio
             var existingPending = await _unitOfWork.Reports.ExistsAsync(
-                r => r.UserId == userId && r.PriceId == dto.PriceId && r.IsPending,
+                r => r.UserId == userId && r.PriceId == dto.PriceId && r.Status == StatusReport.Pending,
                 ct);
 
             if (existingPending)

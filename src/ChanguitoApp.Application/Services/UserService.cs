@@ -19,21 +19,27 @@ namespace ChanguitoApp.Application.Services
         private readonly IUnitOfWork _unitOfWork;
         private readonly IValidator<CreateUserDto> _createValidator;
         private readonly IValidator<UpdateUserDto> _updateValidator;
+        private readonly IValidator<UpdateUserRoleDto> _updateRoleValidator;
         private readonly IPasswordHasher _passwordHasher;
         private readonly ICurrentUserService _currentUser;
+        private readonly TimeProvider _timeProvider;
 
         public UserService(
             IUnitOfWork unitOfWork,
             IValidator<CreateUserDto> createValidator,
             IValidator<UpdateUserDto> updateValidator,
+            IValidator<UpdateUserRoleDto> updateRoleValidator,
             IPasswordHasher passwordHasher,
-            ICurrentUserService currentUser)
+            ICurrentUserService currentUser,
+            TimeProvider timeProvider)
         {
             _unitOfWork = unitOfWork;
             _createValidator = createValidator;
             _updateValidator = updateValidator;
+            _updateRoleValidator = updateRoleValidator;
             _passwordHasher = passwordHasher;
             _currentUser = currentUser;
+            _timeProvider = timeProvider;
         }
 
         public async Task<UserResponseDto> GetByIdAsync(Guid id, CancellationToken ct = default)
@@ -110,6 +116,58 @@ namespace ChanguitoApp.Application.Services
             user.Email = email;
 
             _unitOfWork.Users.Update(user);
+            await _unitOfWork.SaveAsync(ct);
+
+            return user.ToDto();
+        }
+
+        public async Task<UserResponseDto> UpdateRoleAsync(Guid id, UpdateUserRoleDto dto, CancellationToken ct = default)
+        {
+            var currentUserId = _currentUser.EnsureAdmin();
+            await _updateRoleValidator.ValidateRequestAsync(dto, ct);
+
+            var user = await _unitOfWork.Users.GetByIdWithRoleAsync(id, ct)
+                ?? throw NotFoundException.For("Usuario", id);
+
+            var newRole = await _unitOfWork.Roles.GetByNameAsync(dto.Role, ct)
+                ?? throw new NotFoundException($"El rol '{dto.Role}' no existe.");
+
+            if (user.RoleId == newRole.Id)
+            {
+                return user.ToDto();
+            }
+
+            var currentRoleName = user.Role?.NameRol;
+            var isDemotingAdmin = currentRoleName == UserRole.Admin && dto.Role != UserRole.Admin;
+
+            if (isDemotingAdmin && currentUserId == user.Id)
+            {
+                throw new ConflictException("Un administrador no puede quitarse su propio rol de administrador.");
+            }
+
+            if (isDemotingAdmin)
+            {
+                var adminRole = await _unitOfWork.Roles.GetByNameAsync(UserRole.Admin, ct)
+                    ?? throw new NotFoundException("El rol 'Admin' no existe.");
+                var admins = await _unitOfWork.Users.FindAsync(u => u.RoleId == adminRole.Id, ct);
+                if (!admins.Any(u => u.Id != user.Id))
+                {
+                    throw new ConflictException("No se puede quitar el rol Admin porque el sistema quedaría sin administradores.");
+                }
+            }
+
+            user.RoleId = newRole.Id;
+            user.Role = newRole;
+            _unitOfWork.Users.Update(user);
+
+            var utcNow = _timeProvider.GetUtcNow().UtcDateTime;
+            var activeTokens = await _unitOfWork.RefreshTokens.GetActiveByUserIdAsync(user.Id, utcNow, ct);
+            foreach (var token in activeTokens)
+            {
+                token.Revoke(utcNow, "Revoked due to role change");
+                _unitOfWork.RefreshTokens.Update(token);
+            }
+
             await _unitOfWork.SaveAsync(ct);
 
             return user.ToDto();

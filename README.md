@@ -196,6 +196,35 @@ Un usuario autenticado puede reportar un precio incorrecto sugiriendo un nuevo v
   - Si el reporte ya fue resuelto, responde `409 Conflict`.
 - También existen `POST /api/reports/{id}/resolve` y `PUT /api/reports/{id}` como alias de resolución para compatibilidad.
 
+## Gestión de usuarios (Admin)
+
+- `PATCH /api/users/{id}/role` (solo Admin): cambia el rol de un usuario. Body: `{ "role": 1 | 2 }` (valor numérico del enum: `1` = `Admin`, `2` = `User`; no acepta el nombre como texto).
+  - `200`: rol actualizado (devuelve el usuario).
+  - `404`: usuario o rol inexistente.
+  - `403`: quien llama no es Admin.
+  - `409`: un Admin intenta quitarse su propio rol, o el cambio dejaría al sistema sin ningún Admin.
+
+## Despliegue en Railway
+
+El `Dockerfile` de la raíz construye la API. En Railway: crear un servicio PostgreSQL, crear el servicio de la API desde este repositorio y cargar estas variables:
+
+| Variable | Valor |
+|---|---|
+| `ConnectionStrings__DefaultConnection` | `Host=${{Postgres.PGHOST}};Port=${{Postgres.PGPORT}};Database=${{Postgres.PGDATABASE}};Username=${{Postgres.PGUSER}};Password=${{Postgres.PGPASSWORD}}` |
+| `Jwt__SecretKey` | Clave aleatoria de al menos 32 caracteres |
+| `Database__MigrateOnStartup` | `true` |
+| `PORT` | `8080` |
+
+`Postgres` es el nombre del servicio de base de datos; si se llama distinto, ajustar las referencias. Después, generar el dominio público del servicio apuntando al puerto `8080` y usar esa URL como `API_URL` en el frontend.
+
+El primer administrador se crea registrando un usuario y cambiando su rol en la base:
+
+```sql
+UPDATE "Users" SET "RoleId" = (SELECT "Id" FROM "Roles" WHERE "NameRol" = 'Admin') WHERE "Email" = 'correo@ejemplo.com';
+```
+
+Swagger solo está disponible en el entorno `Development`.
+
 ## Convenciones de código
 
 - Controllers: `[ApiController]`, `[Route("api/[controller]")]`, reciben el servicio por inyección y no contienen lógica de negocio.
