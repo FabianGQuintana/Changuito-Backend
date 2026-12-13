@@ -1,0 +1,8 @@
+**/bin/
+**/obj/
+**/.vs/
+.git/
+tests/
+**/.env*
+**/appsettings.*.local.json
+**/secrets.json
