@@ -12,9 +12,11 @@ using ChanguitoApp.Application.Import;
 using ChanguitoApp.Application;
 using ChanguitoApp.Domain.Enums;
 using ChanguitoApp.Infrastructure;
+using ChanguitoApp.Infrastructure.Persistence;
 using ChanguitoApp.Infrastructure.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 
@@ -193,6 +195,14 @@ builder.Services.AddSwaggerGen(options =>
 #endregion
 
 var app = builder.Build();
+
+// En un despliegue (por ejemplo Railway) las migraciones pueden aplicarse al arrancar:
+// Database__MigrateOnStartup=true
+if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+{
+    using var scope = app.Services.CreateScope();
+    scope.ServiceProvider.GetRequiredService<ChanguitoDbContext>().Database.Migrate();
+}
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
