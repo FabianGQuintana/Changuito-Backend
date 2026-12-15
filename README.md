@@ -110,7 +110,7 @@ Quien modifique una entidad:
 dotnet ef migrations add NombreDeLaMigracion --project src/ChanguitoApp.Infrastructure --startup-project src/ChanguitoApp.API
 dotnet ef database update --project src/ChanguitoApp.Infrastructure --startup-project src/ChanguitoApp.API
 ```
-
+ 
 Reglas del equipo:
 - Quien cambia las entidades crea y commitea la migración; los demás hacen pull y `database update`.
 - No editar ni borrar migraciones ya compartidas.
